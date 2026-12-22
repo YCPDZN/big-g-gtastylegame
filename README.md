@@ -86,8 +86,8 @@ All of it is on 22 December 2026, and all of it is fiction.
 
 - **Your own voices:** put them in `Intro/Resources/MyVoices` under the line's number, `01.mp3` to `29.mp3` (WAV and OGG work
   too), and press Play. They can be any length: the scene stretches to fit, and Josiah is put on the phone for you on the train.
-  The words to record are in `Voice script.txt` in the same folder. Any line without a
-  recording uses a computer voice. The recordings themselves are not in this repository.
+  The words to record are in `Voice script.txt` in the same folder. All 29 are recorded; take one away and that
+  line goes back to a computer voice.
 - **Lip sync:** `Scripts/Intro/LipSync.cs` works out each mouth from the words in the JSON files and the recording, so
   it follows any voice that says those words. English only.
 - **Words, times and cameras** are in `TrainIntro.json` and `OfficeScene.json`. `Tools/Audio/train_intro.py` and
