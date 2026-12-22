@@ -1,0 +1,531 @@
+{
+  "fadeOut": 63.94,
+  "length": 65.34,
+  "door": 1.5,
+  "score": [
+    {
+      "time": 0,
+      "level": 0
+    },
+    {
+      "time": 13.43,
+      "level": 0.12
+    },
+    {
+      "time": 30.26,
+      "level": 0.4
+    },
+    {
+      "time": 38.25,
+      "level": 0.3
+    },
+    {
+      "time": 48.45,
+      "level": 0.8
+    },
+    {
+      "time": 58.22,
+      "level": 0.55
+    },
+    {
+      "time": 61.64,
+      "level": 0.9
+    },
+    {
+      "time": 63.94,
+      "level": 0.75
+    },
+    {
+      "time": 65.34,
+      "level": 0
+    }
+  ],
+  "lines": [
+    {
+      "speaker": "PETER",
+      "text": "Was that Gareth?",
+      "start": 5.2,
+      "end": 6.57
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "He's on his way in. Is that door shut?",
+      "start": 7.37,
+      "end": 10.06
+    },
+    {
+      "speaker": "PETER",
+      "text": "It's shut. How bad is it?",
+      "start": 10.76,
+      "end": 12.43
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "This country has already felt enough turmoil this month, Peter. I won't let it have any more.",
+      "start": 13.43,
+      "end": 18.65
+    },
+    {
+      "speaker": "PETER",
+      "text": "You mean Sterling.",
+      "start": 19.25,
+      "end": 20.63
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Elizabeth Sterling. A Labour Prime Minister walks up to the lectern, and declares the metaphysical deficit. The whole country was in uproar.",
+      "start": 21.23,
+      "end": 30.26
+    },
+    {
+      "speaker": "PETER",
+      "text": "I took the minutes. I still don't know what it means.",
+      "start": 30.96,
+      "end": 33.9
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Nobody does. Luckily, Mariah Banu has returned.",
+      "start": 34.5,
+      "end": 38.25
+    },
+    {
+      "speaker": "PETER",
+      "text": "Labour's Prime Minister before Sterling. And now, after her.",
+      "start": 38.85,
+      "end": 42.41
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "She's the only reason things are calm. And somebody in this building wants her gone.",
+      "start": 43.21,
+      "end": 48.45
+    },
+    {
+      "speaker": "PETER",
+      "text": "What do you need me to do?",
+      "start": 49.55,
+      "end": 51.13
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Bring Gareth straight up. Nothing in the diary. Nothing in writing.",
+      "start": 51.73,
+      "end": 55.94
+    },
+    {
+      "speaker": "PETER",
+      "text": "And if anyone asks?",
+      "start": 56.54,
+      "end": 58.22
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "We discussed the Christmas rota.",
+      "start": 59.12,
+      "end": 61.34
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "from": {
+        "x": 2.35,
+        "y": 1.5,
+        "z": 1.95
+      },
+      "to": {
+        "x": 2.05,
+        "y": 1.5,
+        "z": 1.8
+      },
+      "look": {
+        "x": -0.22,
+        "y": 1.3,
+        "z": -0.95
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 28,
+      "outside": false
+    },
+    {
+      "start": 6.87,
+      "from": {
+        "x": 1.62,
+        "y": 1.62,
+        "z": -0.1
+      },
+      "to": {
+        "x": 1.52,
+        "y": 1.62,
+        "z": -0.16
+      },
+      "look": {
+        "x": 0.4,
+        "y": 1.56,
+        "z": -0.92
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 50,
+      "outside": false
+    },
+    {
+      "start": 10.41,
+      "from": {
+        "x": 1.16,
+        "y": 1.66,
+        "z": -0.52
+      },
+      "to": {
+        "x": 1.12,
+        "y": 1.66,
+        "z": -0.47
+      },
+      "look": {
+        "x": -0.72,
+        "y": 1.43,
+        "z": -0.6
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 12.98,
+      "from": {
+        "x": -1.36,
+        "y": 1.64,
+        "z": -0.12
+      },
+      "to": {
+        "x": -1.3,
+        "y": 1.64,
+        "z": -0.09
+      },
+      "look": {
+        "x": 0.52,
+        "y": 1.44,
+        "z": -0.86
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 18.95,
+      "from": {
+        "x": 0.22,
+        "y": 1.55,
+        "z": 0.16
+      },
+      "to": {
+        "x": 0.16,
+        "y": 1.55,
+        "z": 0.1
+      },
+      "look": {
+        "x": -0.69,
+        "y": 1.535,
+        "z": -0.59
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 20.93,
+      "from": {
+        "x": -0.42,
+        "y": 1.58,
+        "z": -0.02
+      },
+      "to": {
+        "x": -0.34,
+        "y": 1.58,
+        "z": -0.08
+      },
+      "look": {
+        "x": 0.54,
+        "y": 1.585,
+        "z": -0.87
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 25.63,
+      "from": {
+        "x": 0.05,
+        "y": 1.48,
+        "z": 1.75
+      },
+      "to": {
+        "x": -0.03,
+        "y": 1.48,
+        "z": 1.62
+      },
+      "look": {
+        "x": -0.05,
+        "y": 1.36,
+        "z": -0.8
+      },
+      "focus": {
+        "x": -0.05,
+        "y": 1.5,
+        "z": -0.7
+      },
+      "lens": 38,
+      "outside": false
+    },
+    {
+      "start": 30.61,
+      "from": {
+        "x": 1.16,
+        "y": 1.66,
+        "z": -0.52
+      },
+      "to": {
+        "x": 1.12,
+        "y": 1.66,
+        "z": -0.47
+      },
+      "look": {
+        "x": -0.72,
+        "y": 1.43,
+        "z": -0.6
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 34.2,
+      "from": {
+        "x": -1.36,
+        "y": 1.64,
+        "z": -0.12
+      },
+      "to": {
+        "x": -1.3,
+        "y": 1.64,
+        "z": -0.09
+      },
+      "look": {
+        "x": 0.52,
+        "y": 1.44,
+        "z": -0.86
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 38.55,
+      "from": {
+        "x": 0.22,
+        "y": 1.55,
+        "z": 0.16
+      },
+      "to": {
+        "x": 0.16,
+        "y": 1.55,
+        "z": 0.1
+      },
+      "look": {
+        "x": -0.69,
+        "y": 1.535,
+        "z": -0.59
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 42.81,
+      "from": {
+        "x": -0.42,
+        "y": 1.58,
+        "z": -0.02
+      },
+      "to": {
+        "x": -0.34,
+        "y": 1.58,
+        "z": -0.08
+      },
+      "look": {
+        "x": 0.54,
+        "y": 1.585,
+        "z": -0.87
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 49.15,
+      "from": {
+        "x": 1.16,
+        "y": 1.66,
+        "z": -0.52
+      },
+      "to": {
+        "x": 1.12,
+        "y": 1.66,
+        "z": -0.47
+      },
+      "look": {
+        "x": -0.72,
+        "y": 1.43,
+        "z": -0.6
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 51.43,
+      "from": {
+        "x": -1.36,
+        "y": 1.64,
+        "z": -0.12
+      },
+      "to": {
+        "x": -1.3,
+        "y": 1.64,
+        "z": -0.09
+      },
+      "look": {
+        "x": 0.52,
+        "y": 1.44,
+        "z": -0.86
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 56.24,
+      "from": {
+        "x": 0.22,
+        "y": 1.55,
+        "z": 0.16
+      },
+      "to": {
+        "x": 0.16,
+        "y": 1.55,
+        "z": 0.1
+      },
+      "look": {
+        "x": -0.69,
+        "y": 1.535,
+        "z": -0.59
+      },
+      "focus": {
+        "x": -0.69,
+        "y": 1.56,
+        "z": -0.58
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 58.57,
+      "from": {
+        "x": -0.42,
+        "y": 1.58,
+        "z": -0.02
+      },
+      "to": {
+        "x": -0.34,
+        "y": 1.58,
+        "z": -0.08
+      },
+      "look": {
+        "x": 0.54,
+        "y": 1.585,
+        "z": -0.87
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 66,
+      "outside": false
+    },
+    {
+      "start": 61.89,
+      "from": {
+        "x": -2.3,
+        "y": 1.75,
+        "z": 1.75
+      },
+      "to": {
+        "x": -2.55,
+        "y": 1.8,
+        "z": 1.95
+      },
+      "look": {
+        "x": 0.2,
+        "y": 1.22,
+        "z": -0.8
+      },
+      "focus": {
+        "x": 0.55,
+        "y": 1.6,
+        "z": -0.86
+      },
+      "lens": 30,
+      "outside": false
+    }
+  ]
+}

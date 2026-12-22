@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -12,36 +13,39 @@ using Object = UnityEngine.Object;
 namespace BigG.EditorTools
 {
     /// <summary>
-    /// Builds TrainIntro.unity, the scene New Game opens with: Gareth in a train carriage with London going by.
+    /// Builds TrainIntro.unity, the scene New Game opens with: Gareth in a train carriage with London going by. OfficeSceneBuilder.cs
+    /// builds the scene after it.
     /// The models come from Tools/Blender/train_set.py and train_gareth.py; words, times and cameras from Intro/TrainIntro.json.
     /// </summary>
     static partial class MenuSceneBuilder
     {
         const string IntroScene = Root + "Scenes/TrainIntro.unity";
         const string IntroVersionFile = Generated + "Intro.version";
-        const string IntroVersion = "train 2";
+        const string IntroVersion = "story 1";
         const string TrainModel = Root + "Environment/Train/Train.fbx";
         const string Gareth = Root + "Characters/Gareth/";
         const float SceneryLength = 240f;
 
-        static bool IntroIsCurrent => File.Exists(IntroScene) && File.Exists(IntroVersionFile) && File.ReadAllText(IntroVersionFile).Trim() == IntroVersion;
+        static bool IntroIsCurrent => File.Exists(IntroScene) && File.Exists(OfficeScenePath) && File.Exists(IntroVersionFile) && File.ReadAllText(IntroVersionFile).Trim() == IntroVersion;
 
-        [MenuItem("BIG G/Rebuild Train Intro", priority = 21)]
+        [MenuItem("BIG G/Rebuild Story Scenes", priority = 21)]
         static void RebuildIntro()
         {
-            if (!EditorUtility.DisplayDialog("Rebuild the train intro?", "This replaces the scene TrainIntro.unity. Changes you made to it by hand will be lost.", "Rebuild", "Cancel")) return;
+            if (!EditorUtility.DisplayDialog("Rebuild the story scenes?", "This replaces the scenes TrainIntro.unity and OfficeScene.unity. Changes you made to them by hand will be lost.", "Rebuild", "Cancel")) return;
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) AddIntro();
         }
 
-        /// <summary>Builds only the intro, then goes back to the scene that was open.</summary>
+        /// <summary>Builds only the story scenes, then goes back to the scene that was open.</summary>
         static void AddIntro()
         {
             string open = EditorSceneManager.GetActiveScene().path;
             BuildIntroScene();
+            BuildOfficeScene();
+            MarkIntroCurrent();
             ListScenes();
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(string.IsNullOrEmpty(open) || !File.Exists(open) ? MenuScene : open);
-            Debug.Log("BIG G: the train intro is ready. Press Play, then New Game.");
+            Debug.Log("BIG G: the train intro and the office scene are ready. Press Play, then New Game.");
         }
 
         static void ImportIntro()
@@ -62,11 +66,20 @@ namespace BigG.EditorTools
             set.importTangents = ModelImporterTangents.CalculateMikk;
             set.SaveAndReimport();
 
-            var actor = (ModelImporter)AssetImporter.GetAtPath(Gareth + "GarethTrain.fbx");
+            ImportActor(Gareth + "GarethTrain.fbx");
+
+            Audio(Root + "Intro/Score.ogg", AudioClipLoadType.CompressedInMemory);
+            Audio(Root + "Intro/Train.ogg", AudioClipLoadType.CompressedInMemory);
+        }
+
+        /// <summary>A character with a skeleton, mouth shapes and one long clip.</summary>
+        static void ImportActor(string path)
+        {
+            var actor = (ModelImporter)AssetImporter.GetAtPath(path);
             actor.materialImportMode = ModelImporterMaterialImportMode.None;
             actor.animationType = ModelImporterAnimationType.Generic;
             actor.importTangents = ModelImporterTangents.CalculateMikk;
-            actor.animationRotationError = 0.1f;    // keeps the phone still against his ear
+            actor.animationRotationError = 0.1f;    // keeps what they hold still in their hands
             actor.animationPositionError = 0.1f;
             actor.importBlendShapes = true;
             actor.importBlendShapeNormals = ModelImporterNormals.None;
@@ -78,14 +91,11 @@ namespace BigG.EditorTools
             }
             actor.clipAnimations = clips;
             actor.SaveAndReimport();
-
-            Audio(Root + "Intro/Score.ogg", AudioClipLoadType.CompressedInMemory);
-            Audio(Root + "Intro/Train.ogg", AudioClipLoadType.CompressedInMemory);
         }
 
         static Material IntroLit(string name, Color colour, float smoothness, float metallic = 0f, string map = null, float glow = 0f)
         {
-            Material m = NewMaterial("Train" + name, "Universal Render Pipeline/Lit");
+            Material m = NewMaterial((name.StartsWith("Office") ? "" : "Train") + name, "Universal Render Pipeline/Lit");
             m.SetColor("_BaseColor", colour);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
@@ -130,13 +140,7 @@ namespace BigG.EditorTools
                     Material mouth = IntroLit("Mouth", Linear(.07f, .015f, .015f), .5f);
                     mouth.SetFloat("_Cull", (float)CullMode.Off);
                     return mouth;
-                case "Gareth":
-                    Material suit = IntroLit("Suit", Color.white, 1f, 0f, "Characters/Gareth/Suit_BaseColor.png");
-                    suit.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Gareth + "Suit_Normal.png"));
-                    suit.EnableKeyword("_NORMALMAP");
-                    suit.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Gareth + "Suit_MetallicSmoothness.png"));
-                    suit.EnableKeyword("_METALLICSPECGLOSSMAP");
-                    return suit;
+                case "Gareth": return ActorMaterial("Suit", "Characters/Gareth/Suit");
                 case "In_Glass":
                     Material glass = IntroLit("Glass", new Color(.62f, .70f, .72f, .10f), .95f);
                     glass.SetFloat("_Surface", 1f);
@@ -161,6 +165,64 @@ namespace BigG.EditorTools
                 case "Out_RoofSlate": return CityMaterial("CityRoofSlate", Linear(.05f, .055f, .065f));
                 default: return CityMaterial(part.Substring(part.IndexOf('_') + 1), Linear(.30f, .28f, .25f));
             }
+        }
+
+        static Material ActorMaterial(string name, string maps)
+        {
+            Material m = IntroLit(name, Color.white, 1f, 0f, maps + "_BaseColor.png");
+            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + maps + "_Normal.png"));
+            m.EnableKeyword("_NORMALMAP");
+            m.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + maps + "_MetallicSmoothness.png"));
+            m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            return m;
+        }
+
+        /// <summary>Puts a character in the scene, with an animator that plays its one clip.</summary>
+        static StoryScene.Performer PlaceActor(string name, string model, string clipName, System.Func<string, Material> materialFor)
+        {
+            var actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(model));
+            actor.name = name;
+            var face = new List<SkinnedMeshRenderer>();
+            foreach (SkinnedMeshRenderer part in actor.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                part.quality = SkinQuality.Bone4;
+                part.updateWhenOffscreen = true;
+                Material material = materialFor(part.name);
+                if (material) part.sharedMaterial = material;
+                if (part.sharedMesh.blendShapeCount > 0) face.Add(part);
+            }
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().First(c => c.name == clipName);
+            string controllerPath = Path.ChangeExtension(model, ".controller");
+            AssetDatabase.DeleteAsset(controllerPath);
+            var animator = actor.GetComponent<Animator>();
+            if (!animator) animator = actor.AddComponent<Animator>();
+            animator.runtimeAnimatorController = AnimatorController.CreateAnimatorControllerAtPathWithClip(controllerPath, clip);   // its state is named after the clip
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            return new StoryScene.Performer { name = name.ToUpperInvariant(), body = animator, clip = clipName, face = face.ToArray() };
+        }
+
+        static AudioClip[] Voices(string folder) =>
+            Directory.GetFiles(Root + "Intro/" + folder, "*.ogg").Select(Path.GetFileName).OrderBy(f => f, System.StringComparer.Ordinal)
+                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "Intro/" + folder + "/" + f)).ToArray();
+
+        static Camera StoryCamera(string name)
+        {
+            var cameraObject = new GameObject(name) { tag = "MainCamera" };
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.nearClipPlane = 0.03f;
+            camera.farClipPlane = 600f;
+            var extra = camera.GetUniversalAdditionalCameraData();
+            extra.renderPostProcessing = true;
+            extra.dithering = true;
+            cameraObject.AddComponent<AudioListener>();
+            return camera;
+        }
+
+        static void MarkIntroCurrent()
+        {
+            File.WriteAllText(IntroVersionFile, IntroVersion + "\n");
+            AssetDatabase.ImportAsset(IntroVersionFile);
         }
 
         static Material CityMaterial(string name, Color fallback)
@@ -221,26 +283,8 @@ namespace BigG.EditorTools
             Object.DestroyImmediate(stretch.gameObject);
 
             // Gareth
-            var gareth = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Gareth + "GarethTrain.fbx"));
-            gareth.name = "Gareth";
-            SkinnedMeshRenderer screen = null;
-            var face = new System.Collections.Generic.List<SkinnedMeshRenderer>();
-            foreach (SkinnedMeshRenderer part in gareth.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                part.quality = SkinQuality.Bone4;
-                part.updateWhenOffscreen = true;
-                if (part.name == "Phone_Screen") screen = part;
-                else part.sharedMaterial = IntroMaterial(part.name);
-                if (!part.name.StartsWith("Phone_")) face.Add(part);
-            }
-            var call = AssetDatabase.LoadAllAssetsAtPath(Gareth + "GarethTrain.fbx").OfType<AnimationClip>().First(c => c.name == "Call");
-            string controllerPath = Gareth + "GarethTrain.controller";
-            AssetDatabase.DeleteAsset(controllerPath);
-            var animator = gareth.GetComponent<Animator>();
-            if (!animator) animator = gareth.AddComponent<Animator>();
-            animator.runtimeAnimatorController = AnimatorController.CreateAnimatorControllerAtPathWithClip(controllerPath, call);   // its state is called "Call" too
-            animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            StoryScene.Performer gareth = PlaceActor("Gareth", Gareth + "GarethTrain.fbx", "Call", part => part == "Phone_Screen" ? null : IntroMaterial(part));
+            SkinnedMeshRenderer screen = gareth.body.GetComponentsInChildren<SkinnedMeshRenderer>().First(p => p.name == "Phone_Screen");
 
             Material off = IntroLit("ScreenOff", Linear(.004f, .004f, .005f), .92f);
             Material calling = IntroLit("ScreenCalling", Color.black, .9f, 0f, "Textures/Train/Phone_Calling.png", 1.15f);
@@ -284,14 +328,7 @@ namespace BigG.EditorTools
             if (volume.sharedProfile.TryGet(out DepthOfField focus)) focus.aperture.Override(3.2f);
             if (volume.sharedProfile.TryGet(out ColorAdjustments colour)) colour.saturation.Override(-12f);
             EditorUtility.SetDirty(volume.sharedProfile);
-            var cameraObject = new GameObject("Intro Camera") { tag = "MainCamera" };
-            var camera = cameraObject.AddComponent<Camera>();
-            camera.nearClipPlane = 0.03f;
-            camera.farClipPlane = 600f;
-            var extra = camera.GetUniversalAdditionalCameraData();
-            extra.renderPostProcessing = true;
-            extra.dithering = true;
-            cameraObject.AddComponent<AudioListener>();
+            Camera camera = StoryCamera("Intro Camera");
 
             // The scene itself
             var intro = new GameObject("Train Intro");
@@ -299,16 +336,14 @@ namespace BigG.EditorTools
             document.panelSettings = Panel();
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Root + "UI/TrainIntro.uxml");
             AudioClip Clip(string file) => AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "Intro/" + file);
-            AudioSource score = Source(intro, "Score", "Intro/Score.ogg");
-            AudioSource[] sources = { Source(intro, "Train", "Intro/Train.ogg"), score, Source(intro, "Gareth's Voice", null), Source(intro, "Josiah's Voice", null), Source(intro, "Effects", null) };
-            AudioClip[] voices = Directory.GetFiles(Root + "Intro/Voice", "*.ogg").Select(Path.GetFileName).OrderBy(f => f, System.StringComparer.Ordinal).Select(f => Clip("Voice/" + f)).ToArray();
-            intro.AddComponent<TrainIntro>().Configure(
-                AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "Intro/TrainIntro.json"), voices, Clip("Buzz.ogg"), Clip("LineDead.ogg"), Clip("TitleHit.ogg"), sources,
-                camera, volume, animator, face.ToArray(), screen, new[] { calling, off, ended }, sun, scenery);
+            gareth.voice = Source(intro, "Gareth's Voice", null);
+            var josiah = new StoryScene.Performer { name = "JOSIAH", voice = Source(intro, "Josiah's Voice", null), face = new SkinnedMeshRenderer[0] };
+            var player = intro.AddComponent<TrainIntro>();
+            player.Configure(AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "Intro/TrainIntro.json"), Voices("Voice"), 1, new[] { gareth, josiah },
+                Source(intro, "Train", "Intro/Train.ogg"), Source(intro, "Score", "Intro/Score.ogg"), Source(intro, "Effects", null), camera, volume, "OfficeScene");
+            player.ConfigureTrain(Clip("Buzz.ogg"), Clip("LineDead.ogg"), Clip("TitleHit.ogg"), screen, new[] { calling, off, ended }, sun, scenery);
 
             EditorSceneManager.SaveScene(scene, IntroScene);
-            File.WriteAllText(IntroVersionFile, IntroVersion + "\n");
-            AssetDatabase.ImportAsset(IntroVersionFile);
         }
     }
 }

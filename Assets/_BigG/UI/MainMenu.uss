@@ -128,6 +128,32 @@
 #settings-items .item, #credits-items .item { height: 62px; }
 #settings-items .item__label, #credits-items .item__label { font-size: 44px; }
 
+/* ---------- codex ---------- */
+.root--codex .scrim { width: 130%; }
+.page--codex { top: 330px; width: 1680px; }
+.codex { flex-direction: row; }
+.codex__list { width: 500px; }
+.codex__list .item { height: 64px; }
+.codex__list .item__label { font-size: 46px; }
+.codex__list .codex-back { margin-top: 42px; }
+.codex__card {
+    flex-grow: 1;
+    flex-direction: row;
+    height: 460px;
+    padding: 28px;
+    border-radius: 12px;
+    background-color: rgba(14, 14, 15, 0.86);
+}
+.portrait { width: 404px; height: 404px; flex-shrink: 0; border-radius: 8px; -unity-background-scale-mode: scale-and-crop; }
+.portrait--josiah { background-image: url("Codex_Josiah.png"); }
+.portrait--peter { background-image: url("Codex_Peter.png"); }
+.portrait--gareth { background-image: url("Codex_Gareth.png"); }
+.codex__words { flex-grow: 1; flex-shrink: 1; margin-left: 36px; }
+.codex__name { margin: 0; padding: 0; font-size: 60px; -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf"); }
+.codex__role { margin: 0 0 20px 0; padding: 0; font-size: 30px; white-space: normal; color: var(--plate); -unity-font-definition: url("Fonts/Barlow-600.ttf"); }
+.codex__text { margin: 0; padding: 0; font-size: 27px; white-space: normal; }
+.codex__disclaimer { margin: 26px 0 0 500px; padding: 0; font-size: 22px; white-space: normal; color: var(--muted); }
+
 /* ---------- credits & quit ---------- */
 .credit__role { margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
 .credit__name { margin: 0 0 24px 0; padding: 0; font-size: 36px; -unity-font-definition: url("Fonts/Barlow-600.ttf"); }

@@ -1,19 +1,24 @@
-BIG G: train intro, voice script
-================================
-22 December 2026. Gareth Williams is on a train to Charing Cross. Josiah Richards rings him. Both are civil servants.
+BIG G: voice script
+===================
+Two scenes, 22 December 2026. Lines 1 to 15 are the train, 16 to 29 the office. All of them are recorded.
 
 HOW TO USE YOUR OWN VOICES
 1. Make one audio file for each line below. MP3, WAV and OGG all work.
-2. Name them 01, 02, 03 and so on up to 15, like this: 01.mp3
+2. Name each file with its number, like this: 16.mp3
 3. Put them in this folder: Assets/_BigG/Intro/Resources/MyVoices
 4. Press Play. There is nothing to rebuild.
 
 - They can be any length. The scene, cameras and subtitles stretch to fit.
-- Gareth's lips follow your recording. Keep the words the same as below. If you change a line, change it in
-  Assets/_BigG/Intro/TrainIntro.json too, so the subtitle and his lips match.
-- Record Josiah cleanly. The game makes him sound like he's on the phone.
-- Any line you leave out keeps the voice it has now.
+- Lips follow your recording. Keep the words the same as below. If you change a line, change it in
+  Assets/_BigG/Intro/TrainIntro.json or OfficeScene.json too, so the subtitle and the lips match.
+- Record Josiah cleanly. The game puts him on the phone in the train scene, and leaves him alone in the office.
+- Any line you leave out keeps the computer voice it has now.
 - The seconds are how long the current voice takes, as a guide.
+
+
+SCENE 1: THE TRAIN
+------------------
+Gareth Williams is on a train to Charing Cross. Josiah Richards rings him.
 
 01   GARETH   (2.2 seconds)
      Josiah. I'm on the train.
@@ -75,3 +80,63 @@ HOW TO USE YOUR OWN VOICES
      Josiah. This is my work phone.
      How: Flat. A long pause after "Josiah."
 
+
+SCENE 2: THE OFFICE
+-------------------
+The Cabinet Office, 70 Whitehall, straight after the call. Josiah is at the window. Peter Chambers has just come in.
+
+16   PETER   (1.4 seconds)
+     Was that Gareth?
+     How: Straight in, a bit breathless. He has just shut the door.
+
+17   JOSIAH   (2.7 seconds)
+     He's on his way in. Is that door shut?
+     How: Still looking out of the window. Then he turns: "Is that door shut?"
+
+18   PETER   (1.7 seconds)
+     It's shut. How bad is it?
+     How: "It's shut" is patient. "How bad is it?" is not.
+
+19   JOSIAH   (5.2 seconds)
+     This country has already felt enough turmoil this month, Peter. I won't let it have any more.
+     How: Tired and determined. Stress "enough".
+
+20   PETER   (1.4 seconds)
+     You mean Sterling.
+     How: Careful. He knows it's a sore point.
+
+21   JOSIAH   (9.0 seconds)
+     Elizabeth Sterling. A Labour Prime Minister walks up to the lectern, and declares the metaphysical deficit. The whole country was in uproar.
+     How: Dry disbelief. Slow down for "the metaphysical deficit", as if holding it at arm's length.
+
+22   PETER   (2.9 seconds)
+     I took the minutes. I still don't know what it means.
+     How: Deadpan.
+
+23   JOSIAH   (3.8 seconds)
+     Nobody does. Luckily, Mariah Banu has returned.
+     How: "Nobody does" is flat. Real relief on "Luckily".
+
+24   PETER   (3.6 seconds)
+     Labour's Prime Minister before Sterling. And now, after her.
+     How: Working it through out loud.
+
+25   JOSIAH   (5.2 seconds)
+     She's the only reason things are calm. And somebody in this building wants her gone.
+     How: The key line. Warm at first, then quiet and cold on "somebody in this building".
+
+26   PETER   (1.6 seconds)
+     What do you need me to do?
+     How: Quiet and ready.
+
+27   JOSIAH   (4.2 seconds)
+     Bring Gareth straight up. Nothing in the diary. Nothing in writing.
+     How: Clipped. Three separate instructions.
+
+28   PETER   (1.7 seconds)
+     And if anyone asks?
+     How: Half a smile.
+
+29   JOSIAH   (2.2 seconds)
+     We discussed the Christmas rota.
+     How: A pause first, then completely straight-faced.

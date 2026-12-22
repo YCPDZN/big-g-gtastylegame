@@ -1,4 +1,4 @@
-/* The train intro: film bars, the date, subtitles and the title. Shares its colours and fonts with MainMenu.uss. */
+/* The train intro and the office scene: film bars, the date, subtitles and the title. Shares its colours and fonts with MainMenu.uss. */
 
 .bar { position: absolute; left: 0; right: 0; height: 116px; background-color: rgb(0, 0, 0); }
 .bar--top { top: 0; }
@@ -18,7 +18,8 @@
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
     opacity: 0;
 }
-.speaker--far { color: rgb(150, 200, 235); }
+.speaker--josiah { color: rgb(150, 200, 235); }
+.speaker--peter { color: rgb(168, 218, 170); }
 .words {
     margin: 0; padding: 0;
     font-size: 38px;

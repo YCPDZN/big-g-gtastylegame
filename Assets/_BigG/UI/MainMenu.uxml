@@ -16,6 +16,21 @@
             <ui:VisualElement name="settings-items" picking-mode="Ignore" />
         </ui:VisualElement>
 
+        <ui:VisualElement name="codex" class="page page--codex" picking-mode="Ignore">
+            <ui:VisualElement class="codex" picking-mode="Ignore">
+                <ui:VisualElement name="codex-items" class="codex__list" picking-mode="Ignore" />
+                <ui:VisualElement class="codex__card" picking-mode="Ignore">
+                    <ui:VisualElement name="portrait" class="portrait" picking-mode="Ignore" />
+                    <ui:VisualElement class="codex__words" picking-mode="Ignore">
+                        <ui:Label name="person-name" class="codex__name" picking-mode="Ignore" />
+                        <ui:Label name="person-role" class="codex__role" picking-mode="Ignore" />
+                        <ui:Label name="person-text" class="codex__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="disclaimer" class="codex__disclaimer" picking-mode="Ignore" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="credits" class="page page--wide" picking-mode="Ignore">
             <ui:Label class="credit__role" text="Character model" />
             <ui:Label class="credit__name" text="Generated with Tripo" />

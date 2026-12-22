@@ -20,7 +20,7 @@ from the Unity player. In game the lighting comes from URP, so it looks differen
 1. Unity Hub > Add > Add project from disk > pick this folder.
 2. The first import takes a few minutes. The project then builds its own scenes and opens **MainMenu**.
    When the world changes version (see `Settings/World.version`) it builds the new world on its own.
-3. Press Play, then New Game. It opens with the train intro (about 75 seconds); press any key twice to skip it.
+3. Press Play, then New Game. It opens with two scenes, the train and the office (about 75 and 65 seconds); press any key twice to skip each one.
 
 ## Controls
 | | Keyboard and mouse | Gamepad |
@@ -61,9 +61,10 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Time of day, weather, street lights | `Scripts/World/DayNight.cs`, `Weather.cs`, `StreetLightPool.cs` |
 | City data (lanes, pavements, parking, streets, districts, props) | `Environment/Westminster/Westminster.json`, read by `Scripts/World/CityData.cs` |
 | Clock hands, the London Eye | `Scripts/World/GreatClock.cs`, `SlowTurn.cs` |
-| Train intro: the scene player, the words, times and camera shots | `Scripts/Intro/TrainIntro.cs`, `Intro/TrainIntro.json` |
-| Train intro: voices and sounds, its look, Gareth in his suit | `Intro`, `UI/TrainIntro.uxml`, `UI/TrainIntro.uss`, `Characters/Gareth` |
-| Scene building | `Editor/TrainIntroBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
+| Story scenes: the player, the words, times and camera shots | `Scripts/Intro/StoryScene.cs`, `TrainIntro.cs`, `OfficeScene.cs`, `Intro/TrainIntro.json`, `Intro/OfficeScene.json` |
+| Story scenes: voices and sounds, look, characters, sets | `Intro`, `UI/TrainIntro.*`, `UI/OfficeScene.uxml`, `Characters/Gareth`, `Josiah`, `Peter`, `Environment/Train`, `Office` |
+| Codex: who's who, and the disclaimer | `Scripts/Menu/Codex.cs`, portraits in `UI` |
+| Scene building | `Editor/TrainIntroBuilder.cs`, `OfficeSceneBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
 | Big G (rigged, 64k triangles, 4K maps) | `Characters/BigG` |
 | Westminster, its landmarks and props | `Environment/Westminster` |
 | Cars and buses | `Vehicles` |
@@ -74,21 +75,28 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 
 **Continue** appears on the menu once `save.json` exists (see `SaveGame.cs`); nothing writes that file yet.
 
-## The train intro
-22 December 2026. Gareth Williams is on the train to Charing Cross when Josiah Richards rings: there is a conspiracy
-against the Prime Minister, and as civil servants they can't be seen to get involved. The Prime Minister is never named.
+## The story so far
+All of it is on 22 December 2026, and all of it is fiction.
 
-- **Your own voices:** put them in `Intro/Resources/MyVoices` as `01.mp3` to `15.mp3` (WAV and OGG work too) and press Play.
-  They can be any length: the scene stretches to fit, and Josiah is put on the phone for you. The words to record are in
-  `Voice script.txt` in the same folder, and `Intro/Subtitles.srt` has them with times.
-- **Lip sync:** `Scripts/Intro/LipSync.cs` works out Gareth's mouth from the words in `TrainIntro.json` and the recording, so
+1. **The train intro.** Gareth Williams is on the train to Charing Cross when Josiah Richards, the Cabinet Secretary, rings: there
+   is a conspiracy against the Prime Minister, and as civil servants they can't be seen to get involved.
+2. **The office.** At 70 Whitehall, Josiah tells Peter Chambers that the country has had enough turmoil: earlier in the month
+   Elizabeth Sterling, then the Labour Prime Minister, declared the metaphysical deficit. Mariah Banu, who had the job before
+   Sterling, is Prime Minister again, and somebody wants her gone.
+
+- **Your own voices:** put them in `Intro/Resources/MyVoices` under the line's number, `01.mp3` to `29.mp3` (WAV and OGG work
+  too), and press Play. They can be any length: the scene stretches to fit, and Josiah is put on the phone for you on the train.
+  The words to record are in `Voice script.txt` in the same folder. Any line without a
+  recording uses a computer voice. The recordings themselves are not in this repository.
+- **Lip sync:** `Scripts/Intro/LipSync.cs` works out each mouth from the words in the JSON files and the recording, so
   it follows any voice that says those words. English only.
-- **Words, times and cameras** are in `TrainIntro.json`. `Tools/Audio/train_intro.py` writes it, so change them there if you
-  mean to run that again.
+- **Words, times and cameras** are in `TrainIntro.json` and `OfficeScene.json`. `Tools/Audio/train_intro.py` and
+  `office_scene.py` write them, so change them there if you mean to run those again.
 - **No intro:** clear *Intro Scene* on the *Main Menu* object in the menu scene.
-- **BIG G > Rebuild Train Intro** makes the scene again.
+- **BIG G > Rebuild Story Scenes** makes both scenes again.
 
 ![Gareth on the train](Docs/Screenshots/intro_gareth.jpg)
+![Josiah and Peter at the Cabinet Office](Docs/Screenshots/intro_office.jpg)
 
 ## Big G's animation
 The clips are made by `Tools/Blender/bigg_moves.py` from a gait model, with two-bone IK baked to keyframes:
@@ -120,6 +128,12 @@ Everything in the city is generated, and can be generated again:
 | `Tools/Blender/train_set.py -- <root>` | `Train.fbx`: the carriage and the London outside it |
 | `Tools/Blender/train_gareth.py -- <root>` | `GarethTrain.fbx`: Gareth in his suit, rigged, acting the call |
 | `Tools/Blender/render_train.py -- <root> <gareth.blend> <train.blend> <out>` | stills of each intro shot |
+| `Tools/Audio/office_scene.py <root>` | the office scene's voices, room sound and `OfficeScene.json` |
+| `Tools/Textures/office_textures.py <root>` | wood, parquet, rug and painting |
+| `Tools/Blender/office_set.py -- <root>` | `Office.fbx`: Josiah's office |
+| `Tools/Blender/office_cast.py -- <root> <Josiah or Peter>` | `Josiah.fbx`, `Peter.fbx`: rigged with Gareth's code, acting the scene |
+| `Tools/Blender/render_office.py -- <root> <josiah.blend> <peter.blend> <office.blend> <out>` | stills of each office shot |
+| `Tools/Blender/codex_portraits.py -- <root> <name> <blend>` | the codex portraits |
 | `Tools/Blender/render_shots.py -- <root> <lundown.blend> <out>` | the screenshots above |
 
 Run them with `blender -b -P <script> -- <args>`.
@@ -138,4 +152,4 @@ License (ODbL). `westminster_data.json`, `Westminster.json` and `Map_Westminster
 you publish with them must keep this credit. Street lines contain OS data © Crown copyright and database right.
 The full map in the game shows the credit too.
 
-The voices in the train intro are computer-generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).
+The stand-in voices in the story scenes are computer-generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).

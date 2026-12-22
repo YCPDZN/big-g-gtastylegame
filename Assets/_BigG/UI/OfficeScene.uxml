@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MainMenu.uss" />
+    <Style src="TrainIntro.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement class="bar bar--top" picking-mode="Ignore" />
+        <ui:VisualElement class="bar bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement class="date" picking-mode="Ignore">
+            <ui:Label class="date__day" text="70 Whitehall" picking-mode="Ignore" />
+            <ui:Label class="date__place" text="The Cabinet Office, the same morning" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="subtitles" picking-mode="Ignore">
+            <ui:Label name="speaker" class="speaker" text="" picking-mode="Ignore" />
+            <ui:Label name="words" class="words" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="fader" class="intro-fader" picking-mode="Ignore" />
+        <ui:Label name="skip" class="skip" text="Press any key again to skip" picking-mode="Ignore" />
+        <ui:Label name="loading" class="loading" text="Loading" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

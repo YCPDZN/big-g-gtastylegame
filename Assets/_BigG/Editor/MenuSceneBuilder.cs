@@ -63,7 +63,7 @@ namespace BigG.EditorTools
         [MenuItem("BIG G/Rebuild All Scenes", priority = 20)]
         static void Rebuild()
         {
-            if (EditorUtility.DisplayDialog("Rebuild the scenes?", "This replaces MainMenu, TrainIntro, Westminster and the generated materials. Changes you made to them by hand will be lost.", "Rebuild", "Cancel"))
+            if (EditorUtility.DisplayDialog("Rebuild the scenes?", "This replaces MainMenu, TrainIntro, OfficeScene, Westminster and the generated materials. Changes you made to them by hand will be lost.", "Rebuild", "Cancel"))
                 Build();
         }
 
@@ -84,6 +84,8 @@ namespace BigG.EditorTools
             BuildMenuScene(materials, idle);
 
             BuildIntroScene();   // last, because opening its scene unloads the materials above
+            BuildOfficeScene();
+            MarkIntroCurrent();
             EditorSceneManager.OpenScene(MenuScene);
             ListScenes();
             MarkWorldCurrent();

@@ -9,7 +9,8 @@ Takes Big G's skeleton from BigG.fbx (same 22 bone names), moves the joints to f
     Press) that Scripts/Intro/LipSync.cs drives from the words and the voice;
   * the phone, held in his right hand;
   * "Call", one long clip timed to Assets/_BigG/Intro/TrainIntro.json.
-The pose maths comes from bigg_moves.py.
+The pose maths comes from bigg_moves.py. office_cast.py rigs the other suited characters with the same code: everything
+down to "the phone" reads who it is working on from ACTOR.
 """
 import json
 import math
@@ -26,6 +27,22 @@ BLEND = argv[argv.index("--blend") + 1] if "--blend" in argv else None
 A = os.path.join(ROOT, "Assets/_BigG/")
 T = json.load(open(A + "Intro/TrainIntro.json"))
 
+# Where things are on this model, in metres, once it is 1.83 m tall. x to his left, y behind him, z up.
+if "ACTOR" not in globals():
+    ACTOR = dict(
+        name="Gareth", model="gareth_suit_unrigged.fbx", colour="Characters/Gareth/Suit_BaseColor.png",
+        mouth=(-.0045, .0295), face=0.0, body_seed=.175,      # middle and half width of the mouth; how much further forward the face is than Gareth's
+        lips=[(-.034, 1.6082), (-.031, 1.6083), (-.028, 1.6082), (-.025, 1.6078), (-.022, 1.6074), (-.019, 1.6072), (-.016, 1.6072), (-.013, 1.6068),
+              (-.010, 1.6067), (-.007, 1.6067), (-.004, 1.6065), (-.001, 1.6069), (.002, 1.6072), (.005, 1.6077), (.008, 1.6083), (.011, 1.6089),
+              (.014, 1.6092), (.017, 1.6100), (.020, 1.6108), (.025, 1.6122)],
+        joints={"Hips": (-.012, .03, .965), "Spine": (-.010, .035, 1.06), "Chest": (-.008, .045, 1.19), "UpperChest": (-.006, .055, 1.33),
+                "Neck": (-.004, .05, 1.505), "Head": (-.008, .03, 1.60)},
+        limbs={"Left": dict(Shoulder=(.035, .05, 1.455), UpperArm=(.182, .07, 1.455), LowerArm=(.246, .085, 1.195), Hand=(.268, .012, .945), HandTip=(.252, -.04, .77),
+                            UpperLeg=(.092, .03, .925), LowerLeg=(.098, .018, .50), Foot=(.100, .058, .095), Toes=(.122, -.085, .03), ToeTip=(.135, -.175, .03)),
+               "Right": dict(Shoulder=(-.045, .05, 1.455), UpperArm=(-.188, .07, 1.455), LowerArm=(-.250, .085, 1.195), Hand=(-.268, .015, .945), HandTip=(-.252, -.035, .77),
+                             UpperLeg=(-.112, .03, .925), LowerLeg=(-.141, .018, .50), Foot=(-.172, .055, .095), Toes=(-.205, -.085, .03), ToeTip=(-.225, -.165, .03))})
+FACE = ACTOR["face"]
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=A + "Characters/BigG/BigG.fbx")
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -35,24 +52,27 @@ for act in list(bpy.data.actions):
     bpy.data.actions.remove(act)
 for p in rig.pose.bones:
     p.matrix_basis.identity()
-rig.name = rig.data.name = "Gareth_Rig"
-bpy.ops.import_scene.fbx(filepath=os.path.join(ROOT, "Tools/Blender/gareth_suit_unrigged.fbx"))
+rig.name = rig.data.name = ACTOR["name"] + "_Rig"
+bpy.ops.import_scene.fbx(filepath=os.path.join(ROOT, "Tools/Blender", ACTOR["model"]))
 body = next(o for o in bpy.data.objects if o.type == "MESH")
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.select_all(action="DESELECT")
 body.select_set(True)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-body.name = body.data.name = "Gareth"
+body.name = body.data.name = ACTOR["name"]
+tall = 1.83 / max(v.co.z for v in body.data.vertices)
+if abs(tall - 1) > .002:
+    body.data.transform(Matrix.Scale(tall, 4))
 body.data.materials.clear()
 
 # ----------------------------------------------------------------------------- the mouth: finer mesh, then lips cut apart
 import bmesh
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
-XM, HW = -.0045, .0295                                        # middle of the mouth, half its width
-LIPS = np.polyfit([-.034, -.031, -.028, -.025, -.022, -.019, -.016, -.013, -.010, -.007, -.004, -.001, .002, .005, .008, .011, .014, .017, .020, .025],
-                  [1.6082, 1.6083, 1.6082, 1.6078, 1.6074, 1.6072, 1.6072, 1.6068, 1.6067, 1.6067, 1.6065, 1.6069, 1.6072, 1.6077, 1.6083, 1.6089, 1.6092, 1.6100, 1.6108, 1.6122], 4)
-def lip_z(x): return float(np.polyval(LIPS, max(-.036, min(.028, x))))
+XM, HW = ACTOR["mouth"]
+LIPS = np.polyfit(*zip(*ACTOR["lips"]), 4)
+LIP = float(np.polyval(LIPS, XM)) - 1.6065                    # how much higher the mouth is than Gareth's
+def lip_z(x): return float(np.polyval(LIPS, max(XM - .0315, min(XM + .0325, x))))
 
 
 PLAIN = body.data.copy()                                      # untouched, for the skinning further down
@@ -85,7 +105,7 @@ def restore_normals():
 
 bm = bmesh.new()
 bm.from_mesh(body.data)
-near_mouth = lambda c: abs(c.x - XM) < .052 and 1.562 < c.z < 1.632 and c.y < -.045
+near_mouth = lambda c: abs(c.x - XM) < .052 and 1.562 < c.z - LIP < 1.632 and c.y < FACE - .045
 while True:                                                   # halve the longest edges, one at a time, so no slivers are left
     long_ = [e for e in bm.edges if e.calc_length() > .0026 and near_mouth(e.verts[0].co) and near_mouth(e.verts[1].co)]
     if not long_:
@@ -98,13 +118,13 @@ while True:                                                   # halve the longes
         _, v = bmesh.utils.edge_split(e, e.verts[0], .5)
         for f, opposite in faces:
             bmesh.utils.face_split(f, v, opposite)
-zone = lambda c: XM - HW - .001 < c.x < XM + HW + .001 and abs(c.z - lip_z(c.x)) < .012 and c.y < -.055
-shifted = [v for v in bm.verts if abs(v.co.x - XM) < .06 and 1.55 < v.co.z < 1.66 and v.co.y < -.03]
+zone = lambda c: XM - HW - .001 < c.x < XM + HW + .001 and abs(c.z - lip_z(c.x)) < .012 and c.y < FACE - .055
+shifted = [v for v in bm.verts if abs(v.co.x - XM) < .06 and 1.55 < v.co.z - LIP < 1.66 and v.co.y < FACE - .03]
 for v in shifted:
     v.co.z -= lip_z(v.co.x)
-    if abs(v.co.z) < .0004 and abs(v.co.x - XM) < HW + .002 and v.co.y < -.055:
+    if abs(v.co.z) < .0004 and abs(v.co.x - XM) < HW + .002 and v.co.y < FACE - .055:
         v.co.z = 0                                            # nearly on the line: put it on the line
-flat = lambda c: XM - HW - .001 < c.x < XM + HW + .001 and abs(c.z) < .012 and c.y < -.055
+flat = lambda c: XM - HW - .001 < c.x < XM + HW + .001 and abs(c.z) < .012 and c.y < FACE - .055
 fs = [f for f in bm.faces if all(v in set_ for v in f.verts) and all(flat(v.co) for v in f.verts)] if (set_ := set(shifted)) else []
 es = {e for f in fs for e in f.edges}
 vs = {v for f in fs for v in f.verts}
@@ -123,7 +143,7 @@ bmesh.ops.split_edges(bm, edges=seam)
 bm.verts.index_update()
 SIDE = bm.verts.layers.int.new("lip_side")                    # 1 upper lip edge, 2 lower lip edge
 for v in bm.verts:
-    if abs(v.co.z - lip_z(v.co.x)) < 4e-5 and XM - HW - .0005 < v.co.x < XM + HW + .0005 and v.co.y < -.055 and v.is_boundary:
+    if abs(v.co.z - lip_z(v.co.x)) < 4e-5 and XM - HW - .0005 < v.co.x < XM + HW + .0005 and v.co.y < FACE - .055 and v.is_boundary:
         m = sum((f.calc_center_median().z - lip_z(f.calc_center_median().x) for f in v.link_faces), 0.0)
         v[SIDE] = 1 if m > 0 else 2
 bm.to_mesh(body.data)
@@ -132,12 +152,7 @@ for v in body.data.vertices:                                  # the cut must not
     assert (OLD_BVH.find_nearest(v.co)[0] - v.co).length < .003, ("the mouth cut moved", tuple(v.co))
 
 # ----------------------------------------------------------------------------- joints
-J = {"Hips": (-.012, .03, .965), "Spine": (-.010, .035, 1.06), "Chest": (-.008, .045, 1.19), "UpperChest": (-.006, .055, 1.33),
-     "Neck": (-.004, .05, 1.505), "Head": (-.008, .03, 1.60)}
-SIDES = {"Left": dict(Shoulder=(.035, .05, 1.455), UpperArm=(.182, .07, 1.455), LowerArm=(.246, .085, 1.195), Hand=(.268, .012, .945), HandTip=(.252, -.04, .77),
-                      UpperLeg=(.092, .03, .925), LowerLeg=(.098, .018, .50), Foot=(.100, .058, .095), Toes=(.122, -.085, .03), ToeTip=(.135, -.175, .03)),
-         "Right": dict(Shoulder=(-.045, .05, 1.455), UpperArm=(-.188, .07, 1.455), LowerArm=(-.250, .085, 1.195), Hand=(-.268, .015, .945), HandTip=(-.252, -.035, .77),
-                       UpperLeg=(-.112, .03, .925), LowerLeg=(-.141, .018, .50), Foot=(-.172, .055, .095), Toes=(-.205, -.085, .03), ToeTip=(-.225, -.165, .03))}
+J, SIDES = ACTOR["joints"], ACTOR["limbs"]
 bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = rig
 rig.select_set(True)
@@ -180,6 +195,51 @@ for v in weld.data.vertices:
     for g in v.groups:
         if gname[g.group] in ix:
             W[v.index, ix[gname[g.group]]] = g.weight
+if (W.sum(1) < .01).mean() > .5:                              # heat can't cope with loose parts such as glasses: use a fused copy
+    fused = weld.copy()
+    fused.data = PLAIN.copy()
+    fused.parent = None
+    fused.modifiers.clear()
+    fused.vertex_groups.clear()
+    bpy.context.scene.collection.objects.link(fused)
+    fused.modifiers.new("Fuse", "REMESH").voxel_size = .007
+    bpy.ops.object.select_all(action="DESELECT")
+    fused.select_set(True)
+    bpy.context.view_layer.objects.active = fused
+    bpy.ops.object.modifier_apply(modifier="Fuse")
+    fb = bmesh.new()
+    fb.from_mesh(fused.data)
+    left, parts = set(fb.verts), []
+    while left:                                               # only the largest joined-up piece
+        part, todo = set(), [left.pop()]
+        while todo:
+            v = todo.pop()
+            part.add(v)
+            for e in v.link_edges:
+                o_ = e.other_vert(v)
+                if o_ in left:
+                    left.discard(o_)
+                    todo.append(o_)
+        parts.append(part)
+    parts.sort(key=len, reverse=True)
+    print("fused pieces", [len(q) for q in parts[:6]])
+    bmesh.ops.delete(fb, geom=[v for q in parts[1:] for v in q], context="VERTS")
+    fb.to_mesh(fused.data)
+    fb.free()
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    names_ = {g.index: g.name for g in fused.vertex_groups}
+    FW = np.zeros((len(fused.data.vertices), len(NAMES)))
+    for v in fused.data.vertices:
+        for g in v.groups:
+            if names_[g.group] in ix:
+                FW[v.index, ix[names_[g.group]]] = g.weight
+    from scipy.spatial import cKDTree
+    d_, i_ = cKDTree(np.array([v.co for v in fused.data.vertices])).query(WP, k=6)
+    w_ = 1 / (d_ + 1e-4)
+    W = (FW[i_] * w_[:, :, None]).sum(1) / w_.sum(1, keepdims=True)
+    bpy.data.objects.remove(fused)
 print("unweighted", (W.sum(1) < .01).sum(), "of", len(W))
 from mathutils.kdtree import KDTree
 lost = np.nonzero(W.sum(1) < .01)[0]
@@ -194,7 +254,7 @@ if len(lost):
 W /= W.sum(1, keepdims=True)
 # the head is one solid piece above the collar, and nothing above the shoulders belongs to an arm
 z = WP[:, 2]
-chin = np.clip((-.015 - WP[:, 1]) / .045, 0, 1)                # the chin hangs lower than the back of the skull
+chin = np.clip((FACE - .015 - WP[:, 1]) / .045, 0, 1)                # the chin hangs lower than the back of the skull
 t = np.clip((z - 1.565 + .040 * chin) / (.05 - .022 * chin), 0, 1)[:, None]
 solid = np.zeros_like(W)
 solid[:, ix["Head"]] = 1
@@ -219,7 +279,7 @@ for lab, s in ((1, 1), (2, -1)):
     for k in np.nonzero((s * WP[:, 0] > .228) & (z > .955) & (z < 1.17))[0]:      # clear of the jacket: certainly sleeve
         seed(k, lab)
     seed(np.argmin(np.linalg.norm(WP - np.array(SIDES["Left" if s > 0 else "Right"]["HandTip"]), axis=1)), lab)
-for k in np.nonzero(((np.abs(WP[:, 0]) < .175) & (z > .74) & (z < 1.3)) | (z < .74))[0]:
+for k in np.nonzero(((np.abs(WP[:, 0]) < ACTOR["body_seed"]) & (z > .74) & (z < 1.3)) | (z < .74))[0]:
     seed(k, 3)
 while heap:
     d, a = heapq.heappop(heap)
@@ -230,7 +290,7 @@ while heap:
             dist[b], label[b] = d + w, label[a]
             heapq.heappush(heap, (d + w, b))
 # skin, from the colour texture
-img = bpy.data.images.load(A + "Characters/Gareth/Suit_BaseColor.png")
+img = bpy.data.images.load(A + ACTOR["colour"])
 px = np.array(img.pixels[:], np.float32).reshape(img.size[1], img.size[0], 4)
 uv_at = {}
 for l in weld.data.loops:
@@ -308,7 +368,7 @@ body.modifiers.new("Armature", "ARMATURE").object = rig
 restore_normals()
 lip_side = [d.value for d in body.data.attributes["lip_side"].data]
 body.data.attributes.remove(body.data.attributes["lip_side"])
-JAW = Vector((0, .018, 1.655))                                # hinge, just in front of the ears
+JAW = Vector((XM + .0045, FACE + .018, 1.655 + LIP))                                # hinge, just in front of the ears
 SHAPES = ("Open", "Wide", "Round", "Teeth", "Press")
 def ss(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
 
@@ -323,7 +383,7 @@ def lip_move(c, side):
     d = c.z - f
     lower = side == 2 or (side == 0 and d < 0)
     r = abs(c.x - XM) / HW
-    front = 1 - ss((c.y + .070) / .035)
+    front = 1 - ss((c.y - FACE + .070) / .035)
     # jaw: everything under the lips, fading out over the cheeks and under the chin
     inside = max(0.0, 1 - min(r, 1) ** 2)
     edge = .30
@@ -336,7 +396,7 @@ def lip_move(c, side):
         j = j * (1 - away) + cheek * ss((2.3 - r) / 1.1) * away
     else:
         j = edge * min(r, 1) ** 3 * (1 - ss(d / .014)) * (1 - away) + cheek * ss((2.3 - r) / 1.1) * away * .8
-    j *= 1 - ss((c.y + .072) / .075)
+    j *= 1 - ss((c.y - FACE + .072) / .075)
     lip = math.exp(-(d / .0095) ** 2) * math.exp(-(max(0, r - 1) * HW / .011) ** 2) * front
     mid = inside ** .5
     sgn = (1 if c.x > XM else -1) * min(r, 1.15)
@@ -359,7 +419,7 @@ def add_shapes(o, moves):
                 k.data[i].co = o.data.vertices[i].co + m[name]
 
 
-moves = [lip_move(v.co, lip_side[v.index]) if abs(v.co.x - XM) < .085 and 1.53 < v.co.z < 1.66 and v.co.y < .01 else None for v in body.data.vertices]
+moves = [lip_move(v.co, lip_side[v.index]) if abs(v.co.x - XM) < .085 and 1.53 < v.co.z - LIP < 1.66 and v.co.y < FACE + .01 else None for v in body.data.vertices]
 add_shapes(body, moves)
 
 

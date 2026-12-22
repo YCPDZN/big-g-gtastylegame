@@ -46,7 +46,7 @@ namespace BigG.EditorTools
         }
 
         static void ListScenes() =>
-            EditorBuildSettings.scenes = new[] { MenuScene, IntroScene, WestminsterScene }.Where(System.IO.File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+            EditorBuildSettings.scenes = new[] { MenuScene, IntroScene, OfficeScenePath, WestminsterScene }.Where(System.IO.File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
 
         static void ImportStreet()
         {

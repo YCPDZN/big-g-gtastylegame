@@ -10,13 +10,13 @@ using UnityEngine.UIElements;
 namespace BigG
 {
     /// <summary>
-    /// Runs the front end: title card, main list, settings, credits and quit prompt.
+    /// Runs the front end: title card, main list, settings, codex, credits and quit prompt.
     /// Layout is in MainMenu.uxml, looks are in MainMenu.uss.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class MainMenuController : MonoBehaviour
     {
-        enum Screen { Title, Main, Settings, Credits, Quit, Leaving }
+        enum Screen { Title, Main, Settings, Codex, Credits, Quit, Leaving }
 
         [SerializeField] MenuCameraRig cameraRig;
         [SerializeField] AudioSource music;
@@ -32,7 +32,8 @@ namespace BigG
         [SerializeField, Range(0f, 1f)] float ambienceLevel = 0.5f;
 
         VisualElement root, fader;
-        Label prompt, loading, selectKey, backKey;
+        VisualElement portrait;
+        Label prompt, loading, selectKey, backKey, personName, personRole, personText;
         readonly Dictionary<Screen, VisualElement> pages = new Dictionary<Screen, VisualElement>();
         readonly Dictionary<Screen, int> lastIndex = new Dictionary<Screen, int>();
         readonly List<VisualElement> rows = new List<VisualElement>();
@@ -67,6 +68,7 @@ namespace BigG
 
             pages[Screen.Main] = root.Q("main");
             pages[Screen.Settings] = root.Q("settings");
+            pages[Screen.Codex] = root.Q("codex");
             pages[Screen.Credits] = root.Q("credits");
             pages[Screen.Quit] = root.Q("quit");
             BuildPages();
@@ -93,6 +95,7 @@ namespace BigG
             if (SaveGame.Exists) main.Add(Item("CONTINUE", () => StartCoroutine(Leave(worldScene))));
             main.Add(Item("NEW GAME", () => StartCoroutine(Leave(Application.CanStreamedLevelBeLoaded(introScene) ? introScene : worldScene))));
             main.Add(Item("SETTINGS", () => Show(Screen.Settings)));
+            main.Add(Item("CODEX", () => Show(Screen.Codex)));
             main.Add(Item("CREDITS", () => Show(Screen.Credits)));
             main.Add(Item("QUIT", () => Show(Screen.Quit)));
 
@@ -100,6 +103,8 @@ namespace BigG
             quit.Clear();
             quit.Add(Item("STAY", Back, silent: true));
             quit.Add(Item("QUIT TO DESKTOP", Quit));
+
+            BuildCodex(pages[Screen.Codex]);
 
             var credits = pages[Screen.Credits].Q("credits-items");
             credits.Clear();
@@ -122,6 +127,37 @@ namespace BigG
             var settingsItems = pages[Screen.Settings].Q("settings-items");
             settingsItems.Clear();
             settingsItems.Add(Item("BACK", Back, silent: true));
+        }
+
+        /// <summary>A list of people. Moving to a name shows that person.</summary>
+        void BuildCodex(VisualElement page)
+        {
+            portrait = page.Q("portrait");
+            personName = page.Q<Label>("person-name");
+            personRole = page.Q<Label>("person-role");
+            personText = page.Q<Label>("person-text");
+            page.Q<Label>("disclaimer").text = Codex.Disclaimer;
+
+            var list = page.Q("codex-items");
+            list.Clear();
+            foreach (Codex.Entry person in Codex.People)
+            {
+                MenuEntry entry = Item(person.Name.ToUpperInvariant(), () => Meet(person), silent: true);
+                entry.RegisterCallback<FocusInEvent>(_ => Meet(person));
+                list.Add(entry);
+            }
+            MenuEntry back = Item("BACK", Back, silent: true);
+            back.AddToClassList("codex-back");
+            list.Add(back);
+            Meet(Codex.People[0]);
+        }
+
+        void Meet(Codex.Entry person)
+        {
+            foreach (Codex.Entry other in Codex.People) portrait.EnableInClassList("portrait--" + other.Key, other == person);
+            personName.text = person.Name;
+            personRole.text = person.Role;
+            personText.text = person.Text;
         }
 
         MenuEntry Item(string text, Action action, bool silent = false) => new MenuEntry(text, () =>
@@ -164,9 +200,10 @@ namespace BigG
         void Show(Screen next)
         {
             screen = next;
-            bool panel = next == Screen.Settings || next == Screen.Credits;
+            bool panel = next == Screen.Settings || next == Screen.Codex || next == Screen.Credits;
             root.EnableInClassList("root--title", next == Screen.Title);
             root.EnableInClassList("root--panel", panel);
+            root.EnableInClassList("root--codex", next == Screen.Codex);
             foreach (var page in pages) page.Value.EnableInClassList("page--open", page.Key == next);
             cameraRig.Show(next == Screen.Title ? MenuShot.Title : panel ? MenuShot.Panel : MenuShot.Main);
 
