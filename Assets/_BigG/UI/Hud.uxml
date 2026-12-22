@@ -1,0 +1,59 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MainMenu.uss" />
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="location" class="location" picking-mode="Ignore">
+            <ui:Label name="location-street" class="location__street" text="Parliament Square" picking-mode="Ignore" />
+            <ui:Label name="location-city" class="location__city" text="Westminster" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="radar" class="radar" picking-mode="Ignore">
+            <ui:VisualElement name="radar-map" class="radar__map" picking-mode="Ignore" />
+            <ui:VisualElement class="radar__shade" picking-mode="Ignore" />
+            <ui:VisualElement name="radar-player" class="radar__player" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="radar-ring" class="radar-ring" picking-mode="Ignore">
+            <ui:Label name="radar-north" class="radar__north" text="N" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="status" picking-mode="Ignore">
+            <ui:Label name="district" class="status__district" text="" picking-mode="Ignore" />
+            <ui:Label name="clock" class="status__clock" text="21:00" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="speedo" class="speedo" picking-mode="Ignore">
+            <ui:Label name="speed" class="speedo__value" text="0" picking-mode="Ignore" />
+            <ui:Label class="speedo__unit" text="MPH" picking-mode="Ignore" />
+            <ui:Label name="car-name" class="speedo__car" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+            <ui:Label class="key" text="F" picking-mode="Ignore" /><ui:Label name="prompt-text" class="hint" text="Get in" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="controls" class="controls" picking-mode="Ignore">
+            <ui:Label class="key" text="W A S D" picking-mode="Ignore" /><ui:Label class="hint" text="Walk" picking-mode="Ignore" />
+            <ui:Label class="key" text="Shift" picking-mode="Ignore" /><ui:Label class="hint" text="Run (hold to sprint)" picking-mode="Ignore" />
+            <ui:Label class="key" text="Space" picking-mode="Ignore" /><ui:Label class="hint" text="Jump" picking-mode="Ignore" />
+            <ui:Label class="key" text="F" picking-mode="Ignore" /><ui:Label class="hint" text="Car" picking-mode="Ignore" />
+            <ui:Label class="key" text="M" picking-mode="Ignore" /><ui:Label class="hint" text="Map" picking-mode="Ignore" />
+            <ui:Label class="key" text="Esc" picking-mode="Ignore" /><ui:Label class="hint" text="Pause" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bigmap" class="bigmap" picking-mode="Ignore">
+            <ui:VisualElement name="bigmap-frame" class="bigmap__frame" picking-mode="Ignore">
+                <ui:VisualElement name="bigmap-image" class="bigmap__image" picking-mode="Ignore" />
+                <ui:VisualElement name="bigmap-labels" class="bigmap__labels" picking-mode="Ignore" />
+                <ui:VisualElement name="bigmap-player" class="bigmap__player" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="bigmap-title" class="bigmap__title" text="LUNDOWN" picking-mode="Ignore" />
+            <ui:Label name="bigmap-credit" class="bigmap__credit" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause" class="pause">
+            <ui:VisualElement class="brand" picking-mode="Ignore" />
+            <ui:VisualElement name="pause-items" class="pause__items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="fader" class="fader fader--clear" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

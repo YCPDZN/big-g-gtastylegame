@@ -1,0 +1,116 @@
+# BIG G
+
+Unity 6000.6.7f1, URP, UI Toolkit, Input System.
+
+An open world set in the real **Westminster**: about 2 x 1.65 km of central London, from Buckingham Palace to
+the South Bank and from Trafalgar Square to Lambeth Bridge. The streets, building outlines, river, parks and
+bus stops come from map data, so the way from Big Ben to the Palace is the real one. It has traffic that stops
+at the lights, red buses, parked cars you can get into, a day and night cycle, and rain
+that comes and goes.
+
+![Big Ben from Parliament Square](Docs/Screenshots/westminster_parliament_square.jpg)
+![Dusk from Westminster Bridge](Docs/Screenshots/westminster_dusk.jpg)
+![Whitehall](Docs/Screenshots/westminster_whitehall.jpg)
+![Over the river](Docs/Screenshots/westminster_aerial.jpg)
+
+*These are offline Cycles renders of the game's own assets (`Tools/Blender/render_westminster.py`), not captures
+from the Unity player. In game the lighting comes from URP, so it looks different.*
+
+## Open it
+1. Unity Hub > Add > Add project from disk > pick this folder.
+2. The first import takes a few minutes. The project then builds its own scenes and opens **MainMenu**.
+   When the world changes version (see `Settings/World.version`) it builds the new world on its own.
+3. Press Play, then New Game.
+
+## Controls
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Walk / look | WASD, mouse | left stick, right stick |
+| Run (hold to sprint) | Shift | A / Cross |
+| Jump | Space | X / Square |
+| Get in or out of a car | F | Y / Triangle |
+| Drive | W / S, A / D | right trigger / left trigger, left stick |
+| Handbrake, horn | Space, H | right bumper, left stick press |
+| Map | M | View / Select |
+| Skip an hour | T | |
+| Pause | Esc | Start |
+
+## What is where in the city
+The origin is Big Ben, +x is east, +z is north and one unit is a metre.
+
+- **Modelled by hand** over their real footprints: the Elizabeth Tower (96 m) and the rest of the
+  Palace of Westminster, Westminster Abbey, the Cenotaph, 10 Downing Street, the Horse Guards clock turret, Admiralty Arch,
+  Nelson's Column, the National Gallery portico, the Duke of York Column, Buckingham Palace and the Victoria Memorial,
+  the London Eye, Westminster and Lambeth bridges, the Hungerford railway bridge, St John's Smith Square, the footbridge in
+  St James's Park, and the statues of Parliament Square.
+- **Everything else** is the real outline at its mapped height, with a facade chosen to suit the building.
+- The clock hands show the time in the game, and the London Eye turns once every half hour.
+
+If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replaces the generated scenes and materials.
+
+## Where things are (`Assets/_BigG`)
+| What | Where |
+|---|---|
+| Menu layout, look | `UI/MainMenu.uxml`, `UI/MainMenu.uss` |
+| In-game overlay: radar, district card, speedometer, map, pause | `UI/Hud.uxml`, `UI/Hud.uss`, `Scripts/World/GameHud.cs` |
+| On foot, at the wheel, camera, footsteps | `Scripts/Player` (tune the numbers on *Player* and *Player Camera*) |
+| Foot IK, leaning into turns, head look | `Scripts/Player/ProceduralRig.cs` |
+| Cars: arcade raycast physics, lights, engine sound | `Scripts/Vehicles/VehicleController.cs` |
+| Traffic: lanes, lights, parked cars | `Scripts/Vehicles/TrafficAgent.cs`, `TrafficSystem.cs` |
+| People on the pavements | `Scripts/People` |
+| Time of day, weather, street lights | `Scripts/World/DayNight.cs`, `Weather.cs`, `StreetLightPool.cs` |
+| City data (lanes, pavements, parking, streets, districts, props) | `Environment/Westminster/Westminster.json`, read by `Scripts/World/CityData.cs` |
+| Clock hands, the London Eye | `Scripts/World/GreatClock.cs`, `SlowTurn.cs` |
+| Scene building | `Editor/WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
+| Big G (rigged, 64k triangles, 4K maps) | `Characters/BigG` |
+| Westminster, its landmarks and props | `Environment/Westminster` |
+| Cars and buses | `Vehicles` |
+| The first, made-up city (Lundown) | `Environment/City`, `Scenes/Lundown.unity`, **BIG G > Rebuild Old Lundown** |
+| Thames set (bridge, palace, wheel, City, phone box) | `Environment/Harbour` |
+| Threadneedless Street | `Environment/Street` |
+| Music and sounds | `Audio` |
+
+**Continue** appears on the menu once `save.json` exists (see `SaveGame.cs`); nothing writes that file yet.
+
+## Big G's animation
+The clips are made by `Tools/Blender/bigg_moves.py` from a gait model, with two-bone IK baked to keyframes:
+Idle, Walk (1.5 m/s), Run (4.8 m/s), Sprint (7 m/s), Jump, Fall, Land and Drive. The left foot lands at the start of
+every loop, so the gaits blend without the feet sliding. In game, `ProceduralRig` plants his feet on kerbs and
+slopes, drops his hips to reach the lower foot, leans him into turns and turns his head where the camera looks.
+
+![Before and after](Docs/Screenshots/animation_before_after.png)
+
+## Tools (Blender 4.5, or the `bpy` package)
+Everything in the city is generated, and can be generated again:
+
+| Script | Makes |
+|---|---|
+| `Tools/Textures/westminster_textures.py` | stone, gothic and other facades, the clock dial, the street name plates |
+| `Tools/Blender/westminster_data.json` | the map data everything is built from (see Credits) |
+| `Tools/Blender/westminster_plan.py` | roads, junctions, lanes, pavements, bridges, props, the map (needs `shapely`, `numpy`, `Pillow`) |
+| `Tools/Blender/westminster_city.py -- <root> [--blend out.blend]` | `Westminster.fbx`, its landmarks and props, `Westminster.json`, `UI/Map_Westminster.png` |
+| `Tools/Blender/bus.py -- <root>` | `Vehicles/Bus.fbx` |
+| `Tools/Blender/render_westminster.py -- <root> <city.blend> <out> <shot...>` | the screenshots above |
+| `Tools/Textures/city_textures.py <root>` | facade, shopfront, ground and tree textures in `Textures/City` |
+| `Tools/Blender/lundown_plan.py` | the street plan: roads, blocks, buildings, lanes, pavements, props (pure Python) |
+| `Tools/Blender/lundown_city.py -- <root> [--blend out.blend]` | `Lundown.fbx`, `Lundown_Props.fbx`, `Lundown.json`, `UI/Map.png` |
+| `Tools/Blender/vehicles.py -- <root>` | `Vehicles/Vehicles.fbx` |
+| `Tools/Blender/street_alleys.py -- <root>` | cuts the alleys through Threadneedless Street's terraces |
+| `Tools/Blender/bigg_moves.py -- <root>` | Big G's locomotion clips, written into `BigG.fbx` |
+| `Tools/Blender/render_shots.py -- <root> <lundown.blend> <out>` | the screenshots above |
+
+Run them with `blender -b -P <script> -- <args>`.
+
+## Known gaps
+- Where a building's height isn't mapped it is estimated. Facades suit the building's type; only the landmarks above follow the real fronts.
+- Statues stand in the right places under the right names, but the figures are generic.
+- The land is flat, and the Underground and most shop names are left out.
+- There are no people on the pavements: the only model for them was Big G's, tinted. Tick `Spawn People` on the
+  `People` object to bring them back once `Lundoner.prefab` has its own model.
+- There are no missions, wanted levels or saving yet.
+
+## Credits
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database
+License (ODbL). `westminster_data.json`, `Westminster.json` and `Map_Westminster.png` are derived from it, so anything
+you publish with them must keep this credit. Street lines contain OS data © Crown copyright and database right.
+The full map in the game shows the credit too.

@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MainMenu.uss" />
+    <ui:VisualElement name="root" class="root root--title">
+        <ui:VisualElement class="scrim" picking-mode="Ignore" />
+
+        <ui:VisualElement class="brand" picking-mode="Ignore" />
+        <ui:Label name="prompt" class="prompt" text="Press any key" picking-mode="Ignore" />
+
+        <ui:VisualElement name="main" class="page" picking-mode="Ignore" />
+
+        <ui:VisualElement name="settings" class="page page--wide" picking-mode="Ignore">
+            <ui:Label class="heading" text="Display" />
+            <ui:VisualElement name="display-rows" class="group" picking-mode="Ignore" />
+            <ui:Label class="heading" text="Audio" />
+            <ui:VisualElement name="audio-rows" class="group" picking-mode="Ignore" />
+            <ui:VisualElement name="settings-items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="credits" class="page page--wide" picking-mode="Ignore">
+            <ui:Label class="credit__role" text="Character model" />
+            <ui:Label class="credit__name" text="Generated with Tripo" />
+            <ui:Label class="credit__role" text="Typeface" />
+            <ui:Label class="credit__name" text="Barlow, SIL Open Font License 1.1" />
+            <ui:Label class="credit__role" text="Engine" />
+            <ui:Label class="credit__name" text="Made with Unity" />
+            <ui:VisualElement name="credits-items" class="credits-items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="quit" class="page" picking-mode="Ignore">
+            <ui:Label class="question" text="Leaving already?" />
+            <ui:VisualElement name="quit-items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="hints" picking-mode="Ignore">
+            <ui:Label name="select-key" class="key" text="Enter" />
+            <ui:Label class="hint" text="Select" />
+            <ui:Label name="back-key" class="key" text="Esc" />
+            <ui:Label class="hint" text="Back" />
+        </ui:VisualElement>
+        <ui:Label name="version" class="version" text="v0.1.0" picking-mode="Ignore" />
+
+        <ui:VisualElement name="fader" class="fader fader--clear" picking-mode="Ignore">
+            <ui:Label name="loading" class="loading" text="Loading London" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

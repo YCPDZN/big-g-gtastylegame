@@ -1,0 +1,193 @@
+/* In-game overlay. Shares its colours, plates and key caps with MainMenu.uss. */
+.location {
+    position: absolute;
+    right: 72px; bottom: 64px;
+    align-items: flex-end;
+    opacity: 0;
+    transition: opacity 0.9s ease-in-out;
+}
+.location--on { opacity: 1; }
+.location__street {
+    margin: 0; padding: 0;
+    font-size: 34px;
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+.location__city {
+    margin: -8px 0 0 0; padding: 0;
+    font-size: 84px;
+    color: rgb(250, 196, 0);
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+
+.controls {
+    position: absolute;
+    left: 72px; bottom: 64px;
+    flex-direction: row;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+}
+.controls--on { opacity: 1; }
+.controls .key { background-color: rgba(10, 10, 12, 0.55); }
+.controls .hint { text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+
+.pause {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+    background-color: rgba(8, 9, 12, 0.72);
+}
+.pause--open { display: flex; }
+.pause__items { position: absolute; left: 120px; top: 372px; }
+
+/* Radar, bottom left. The map is drawn 2 px to the metre; the radar shows it at about half that. */
+.radar {
+    position: absolute;
+    left: 64px; bottom: 64px;
+    width: 250px; height: 250px;
+    border-radius: 125px;
+    overflow: hidden;
+    background-color: rgb(24, 30, 36);
+}
+.radar__map {
+    position: absolute;
+    background-image: url("Map.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.92;
+}
+.radar__shade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    border-radius: 125px;
+    border-width: 18px;
+    border-color: rgba(0, 0, 0, 0.18);
+}
+.radar__player, .bigmap__player {
+    position: absolute;
+    width: 22px; height: 22px;
+    margin-left: -11px; margin-top: -11px;
+    background-image: url("Radar_Arrow.png");
+    -unity-background-image-tint-color: rgb(250, 196, 0);
+}
+.radar__player { left: 125px; top: 125px; }
+.radar-ring {
+    position: absolute;
+    left: 58px; bottom: 58px;
+    width: 262px; height: 262px;
+    border-radius: 131px;
+    border-width: 4px;
+    border-color: rgba(10, 10, 12, 0.85);
+}
+.radar__north {
+    position: absolute;
+    width: 26px; height: 26px;
+    margin-left: -13px; margin-top: -13px;
+    border-radius: 13px;
+    background-color: rgb(10, 10, 12);
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+    color: rgb(250, 196, 0);
+    padding: 0; margin-right: 0; margin-bottom: 0;
+}
+.status {
+    position: absolute;
+    left: 64px; bottom: 26px;
+    width: 250px;
+    flex-direction: row;
+    justify-content: space-between;
+    white-space: nowrap;
+}
+.status__district, .status__clock {
+    margin: 0; padding: 0;
+    font-size: 20px;
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+.status__clock { color: rgb(250, 196, 0); }
+
+/* Speed, bottom right, only at the wheel */
+.speedo {
+    position: absolute;
+    right: 72px; bottom: 56px;
+    align-items: flex-end;
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+}
+.speedo--on { opacity: 1; }
+.speedo__value {
+    margin: 0; padding: 0;
+    font-size: 96px;
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+.speedo__unit, .speedo__car {
+    margin: -14px 0 0 0; padding: 0;
+    font-size: 22px;
+    color: rgb(250, 196, 0);
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+.speedo__car { margin-top: 2px; color: rgb(230, 230, 230); }
+
+.prompt {
+    position: absolute;
+    left: 0; right: 0; bottom: 200px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.25s ease-in-out;
+}
+.prompt--on { opacity: 1; }
+.prompt .key { background-color: rgba(10, 10, 12, 0.7); }
+.prompt .hint { text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+
+/* Full map */
+.bigmap {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+    background-color: rgba(8, 9, 12, 0.86);
+    align-items: center;
+    justify-content: center;
+}
+.bigmap--open { display: flex; }
+.bigmap__frame {
+    width: 1520px; height: 1010px;
+    border-width: 3px;
+    border-color: rgb(10, 10, 12);
+}
+.bigmap__image, .bigmap__labels {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.bigmap__image {
+    background-image: url("Map.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.bigmap__label {
+    position: absolute;
+    margin: 0; padding: 0;
+    font-size: 19px;
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+    color: rgb(240, 240, 240);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    translate: -50% -50%;
+}
+.bigmap__title {
+    position: absolute;
+    left: 200px; top: 40px;
+    font-size: 48px;
+    color: rgb(250, 196, 0);
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+}
+.bigmap__credit {
+    position: absolute;
+    right: 40px; bottom: 14px;
+    font-size: 15px;
+    color: rgb(190, 190, 190);
+    -unity-font-definition: url("Fonts/Barlow-500.ttf");
+}

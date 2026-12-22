@@ -1,0 +1,278 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace BigG
+{
+    /// <summary>
+    /// In-game overlay: fade in, the district card, the radar and clock, the speedometer, the "get in"
+    /// prompt, the full map, control hints, and the pause menu.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public sealed class GameHud : MonoBehaviour
+    {
+        const float RadarSize = 250f;
+        const float RadarZoom = 0.55f;   // radar pixels per map pixel; the map is 2 px a metre
+
+        [SerializeField] PlayerController player;
+        [SerializeField] AudioSource ambience;
+        [SerializeField] AudioSource effects;
+        [SerializeField] AudioClip moveSound;
+        [SerializeField] AudioClip selectSound;
+        [SerializeField, Range(0f, 1f)] float ambienceLevel = 0.5f;
+        [Tooltip("The city's map. Left empty, the one in Hud.uss is used.")]
+        [SerializeField] Texture2D mapImage;
+        [SerializeField] string mapTitle = "LUNDOWN";
+        [SerializeField] string mapCredit = "";
+
+        VisualElement root, fader, pausePage, card, radarMap, radarPlayer, north, speedo, prompt, bigMap, bigMapFrame, bigMapPlayer;
+        Label street, city, district, clock, speed, carName, promptText;
+        MenuEntry resume, leave;
+        bool paused, leaving, mapOpen;
+        string shownDistrict, shownStreet;
+        float districtTimer, cardTimer;
+        Vector2 mapMin, mapMax;
+        float mapScale = 2f;
+
+        public void Configure(PlayerController controller, AudioSource ambienceSource, AudioSource effectsSource, AudioClip move, AudioClip select)
+        {
+            player = controller;
+            ambience = ambienceSource;
+            effects = effectsSource;
+            moveSound = move;
+            selectSound = select;
+        }
+
+        /// <summary>The picture the radar and the full map show, the title over it, and who to thank for the data.</summary>
+        public void UseMap(Texture2D image, string title, string credit)
+        {
+            mapImage = image;
+            mapTitle = title;
+            mapCredit = credit;
+        }
+
+        void OnEnable()
+        {
+            root = GetComponent<UIDocument>().rootVisualElement.Q("root");
+            fader = root.Q("fader");
+            pausePage = root.Q("pause");
+            card = root.Q("location");
+            street = root.Q<Label>("location-street");
+            city = root.Q<Label>("location-city");
+            radarMap = root.Q("radar-map");
+            radarPlayer = root.Q("radar-player");
+            north = root.Q("radar-north");
+            district = root.Q<Label>("district");
+            clock = root.Q<Label>("clock");
+            speedo = root.Q("speedo");
+            speed = root.Q<Label>("speed");
+            carName = root.Q<Label>("car-name");
+            prompt = root.Q("prompt");
+            promptText = root.Q<Label>("prompt-text");
+            bigMap = root.Q("bigmap");
+            bigMapFrame = root.Q("bigmap-frame");
+            bigMapPlayer = root.Q("bigmap-player");
+
+            var items = root.Q("pause-items");
+            items.Clear();
+            items.Add(resume = new MenuEntry("RESUME", () => SetPaused(false)));
+            items.Add(leave = new MenuEntry("MAIN MENU", Leave));
+            root.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
+
+            fader.RemoveFromClassList("fader--clear");
+            root.schedule.Execute(() => fader.AddToClassList("fader--clear")).ExecuteLater(200);
+            cardTimer = -1.4f;   // the first card waits for the fade
+            var help = root.Q("controls");
+            help.AddToClassList("controls--on");
+            root.schedule.Execute(() => help.RemoveFromClassList("controls--on")).ExecuteLater(12000);
+
+            GameSettings.Changed += ApplyVolumes;
+            ApplyVolumes();
+            ambience.Play();
+            SetPaused(false, silent: true);
+        }
+
+        void Start()
+        {
+            if (!City.Instance) return;
+            CityData data = City.Instance.Data;
+            mapMin = data.MapMin;
+            mapMax = data.MapMax;
+            mapScale = data.map.scale;
+            radarMap.style.width = (mapMax.x - mapMin.x) * mapScale * RadarZoom;
+            radarMap.style.height = (mapMax.y - mapMin.y) * mapScale * RadarZoom;
+
+            // The full map keeps the picture's proportions.
+            bigMapFrame.style.width = 1010f * (mapMax.x - mapMin.x) / (mapMax.y - mapMin.y);
+            root.Q<Label>("bigmap-title").text = mapTitle;
+            root.Q<Label>("bigmap-credit").text = mapCredit;
+            if (mapImage)
+            {
+                radarMap.style.backgroundImage = new StyleBackground(mapImage);
+                root.Q("bigmap-image").style.backgroundImage = new StyleBackground(mapImage);
+            }
+
+            // Landmarks on the big map.
+            VisualElement labels = root.Q("bigmap-labels");
+            foreach (CityData.PlaceData place in data.places)
+            {
+                var label = new Label(place.name) { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("bigmap__label");
+                Vector2 at = BigMapPoint(new Vector3(place.p[0], 0f, place.p[1]));
+                label.style.left = at.x;
+                label.style.top = at.y;
+                labels.Add(label);
+            }
+        }
+
+        void OnDisable()
+        {
+            GameSettings.Changed -= ApplyVolumes;
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+
+        void Update()
+        {
+            if (leaving) return;
+            if (player.Input.PausePressed)
+            {
+                if (mapOpen) ToggleMap();
+                else SetPaused(!paused);
+            }
+            if (paused)
+            {
+                if (root.focusController?.focusedElement is not MenuEntry) resume.Focus();
+                return;
+            }
+            if (player.Input.MapPressed) ToggleMap();
+
+            ambience.volume = ambienceLevel * GameSettings.EffectsGain * Mathf.Lerp(0.12f, 1f, Weather.Rain);
+            UpdateRadar();
+            UpdateDistrict();
+
+            int minutes = Mathf.FloorToInt(DayNight.Hour * 60f);
+            clock.text = $"{minutes / 60:00}:{minutes % 60:00}";
+
+            VehicleController car = player.Vehicle;
+            speedo.EnableInClassList("speedo--on", car);
+            if (car)
+            {
+                speed.text = Mathf.RoundToInt(Mathf.Abs(car.ForwardSpeed) * 2.237f).ToString();
+                carName.text = car.DisplayName;
+            }
+            bool offer = player.Nearby && !car;
+            prompt.EnableInClassList("prompt--on", offer || (car && car.Velocity.magnitude < 3f));
+            promptText.text = car ? "Get out" : player.Nearby ? $"Get in the {player.Nearby.DisplayName.ToLowerInvariant()}" : promptText.text;
+        }
+
+        void UpdateRadar()
+        {
+            Camera view = Camera.main;
+            float yaw = view ? view.transform.eulerAngles.y : 0f;
+            Vector3 at = player.Position;
+            float px = (at.x - mapMin.x) * mapScale * RadarZoom, py = (mapMax.y - at.z) * mapScale * RadarZoom;
+            radarMap.style.left = RadarSize * 0.5f - px;
+            radarMap.style.top = RadarSize * 0.5f - py;
+            radarMap.style.transformOrigin = new TransformOrigin(new Length(px, LengthUnit.Pixel), new Length(py, LengthUnit.Pixel));
+            radarMap.style.rotate = new Rotate(new Angle(-yaw, AngleUnit.Degree));
+
+            float facing = player.Vehicle ? player.Vehicle.transform.eulerAngles.y : player.transform.eulerAngles.y;
+            radarPlayer.style.rotate = new Rotate(new Angle(facing - yaw, AngleUnit.Degree));
+
+            // North sits on the rim, swinging round as you turn.
+            float a = -yaw * Mathf.Deg2Rad;
+            const float centre = 127f;   // inside the ring's 4 px border
+            north.style.left = centre + Mathf.Sin(a) * centre;
+            north.style.top = centre - Mathf.Cos(a) * centre;
+
+            if (mapOpen)
+            {
+                Vector2 p = BigMapPoint(at);
+                bigMapPlayer.style.left = p.x;
+                bigMapPlayer.style.top = p.y;
+                bigMapPlayer.style.rotate = new Rotate(new Angle(facing, AngleUnit.Degree));
+            }
+        }
+
+        Vector2 BigMapPoint(Vector3 at)
+        {
+            float w = bigMapFrame.resolvedStyle.width > 0f ? bigMapFrame.resolvedStyle.width : 1520f;
+            float h = bigMapFrame.resolvedStyle.height > 0f ? bigMapFrame.resolvedStyle.height : 1010f;
+            return new Vector2((at.x - mapMin.x) / (mapMax.x - mapMin.x) * w, (mapMax.y - at.z) / (mapMax.y - mapMin.y) * h);
+        }
+
+        void UpdateDistrict()
+        {
+            cardTimer += Time.deltaTime;
+            if (cardTimer > 5.5f) card.RemoveFromClassList("location--on");
+            districtTimer -= Time.deltaTime;
+            if (districtTimer > 0f || !City.Instance || cardTimer < 0f) return;
+            districtTimer = 0.5f;
+            // The street name sits under the radar all the time; the big card comes up for a new district,
+            // or for a new street once the last card has gone.
+            string name = City.Instance.Data.DistrictAt(player.Position) ?? "London";
+            string road = City.Instance.Data.StreetAt(player.Position);
+            district.text = road ?? name;
+            bool newStreet = road != null && road != shownStreet && cardTimer > 9f;
+            if (name == shownDistrict && !newStreet) return;
+            shownDistrict = name;
+            shownStreet = road;
+            street.text = road != null && road != name ? road : "";
+            city.text = name;
+            card.AddToClassList("location--on");
+            cardTimer = 0f;
+        }
+
+        void ToggleMap()
+        {
+            mapOpen = !mapOpen;
+            bigMap.EnableInClassList("bigmap--open", mapOpen);
+            effects.PlayOneShot(mapOpen ? selectSound : moveSound);
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused && !paused && !leaving && root != null) SetPaused(true, silent: true);
+        }
+
+        void SetPaused(bool pause, bool silent = false)
+        {
+            paused = pause;
+            Time.timeScale = pause ? 0f : 1f;
+            AudioListener.pause = pause;
+            effects.ignoreListenerPause = true;
+            pausePage.EnableInClassList("pause--open", pause);
+            UnityEngine.Cursor.lockState = pause ? CursorLockMode.None : CursorLockMode.Locked;
+            UnityEngine.Cursor.visible = pause;
+            if (pause) resume.Focus();
+            if (!silent) effects.PlayOneShot(selectSound);
+        }
+
+        void OnMove(NavigationMoveEvent evt)
+        {
+            if (paused && evt.direction is NavigationMoveEvent.Direction.Up or NavigationMoveEvent.Direction.Down)
+            {
+                (root.focusController.focusedElement == resume ? leave : resume).Focus();
+                effects.PlayOneShot(moveSound);
+            }
+            evt.StopPropagation();
+            root.focusController.IgnoreEvent(evt);
+        }
+
+        void Leave()
+        {
+            if (leaving) return;
+            leaving = true;
+            effects.PlayOneShot(selectSound);
+            fader.RemoveFromClassList("fader--clear");
+            root.schedule.Execute(() => SceneManager.LoadScene("MainMenu")).ExecuteLater(900);
+        }
+
+        void ApplyVolumes()
+        {
+            ambience.volume = ambienceLevel * GameSettings.EffectsGain;
+            effects.volume = GameSettings.EffectsGain;
+        }
+    }
+}

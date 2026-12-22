@@ -1,0 +1,163 @@
+/* BIG G main menu. Designed at 1920 x 1080; the panel scales it to fit.
+   The idea: the title is a rear numberplate, and whatever you select turns into one too. */
+
+:root {
+    --plate: rgb(250, 196, 0);
+    --ink: rgb(14, 14, 15);
+    --paper: rgb(238, 236, 228);
+    --muted: rgb(172, 176, 180);
+    --left: 120px;
+}
+
+.root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    color: var(--paper);
+    font-size: 28px;
+    -unity-font-definition: url("Fonts/Barlow-500.ttf");
+}
+
+.scrim {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 68%;
+    background-image: url("Scrim_Left.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    transition: opacity 0.9s ease-out, width 0.6s ease-out;
+}
+.root--title .scrim { opacity: 0.55; }
+.root--panel .scrim { width: 96%; }
+
+/* ---------- title plate ---------- */
+.brand {
+    position: absolute;
+    left: var(--left); top: 96px;
+    width: 440px; height: 176px;
+    background-image: url("Logo_Plate.png");
+    -unity-background-scale-mode: scale-to-fit;
+    transform-origin: left top;
+    transition: translate 0.9s ease-in-out, scale 0.9s ease-in-out;
+}
+.root--title .brand { translate: 0 270px; scale: 1.65 1.65; }
+
+.prompt {
+    position: absolute;
+    left: 128px; top: 704px;
+    margin: 0; padding: 0;
+    font-size: 38px;
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+}
+.root--title .prompt { opacity: 1; }
+.root--title .prompt.prompt--dim { opacity: 0.45; }
+
+/* ---------- pages ---------- */
+.page {
+    position: absolute;
+    left: var(--left); top: 372px;
+    opacity: 0;
+    translate: -36px 0;
+    display: none;
+    transition: opacity 0.3s ease-out, translate 0.3s ease-out;
+}
+.page--open { opacity: 1; translate: 0 0; display: flex; }
+.page--wide { width: 860px; top: 330px; }
+
+.item {
+    align-self: flex-start;
+    height: 76px;
+    margin-bottom: 6px;
+    padding: 0 26px 0 0;
+    justify-content: center;
+    border-radius: 9px;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    transition: padding-left 0.12s ease-out;
+}
+.item__label {
+    margin: 0; padding: 0;
+    font-size: 56px;
+    -unity-font-definition: url("Fonts/BarlowCondensed-600.ttf");
+    -unity-text-align: middle-left;
+}
+.item:focus {
+    padding-left: 26px;
+    background-color: var(--plate);
+    border-color: var(--ink);
+}
+.item:focus .item__label { color: var(--ink); -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf"); }
+
+/* ---------- settings ---------- */
+.heading {
+    margin: 0 0 8px 0; padding: 0;
+    font-size: 26px;
+    color: var(--muted);
+}
+.group { margin-bottom: 24px; }
+.option {
+    flex-direction: row;
+    align-items: center;
+    height: 54px;
+    margin-left: -18px; margin-right: -18px;
+    padding: 0 12px 0 18px;
+    border-radius: 7px;
+    font-size: 30px;
+}
+.option__label { flex-grow: 1; margin: 0; padding: 0; -unity-text-align: middle-left; }
+.option__value { width: 230px; margin: 0; padding: 0; -unity-text-align: middle-center; -unity-font-definition: url("Fonts/Barlow-600.ttf"); }
+.option__arrow {
+    width: 48px; height: 54px;
+    margin: 0; padding: 0 0 6px 0;
+    font-size: 42px;
+    -unity-text-align: middle-center;
+    opacity: 0.55;
+}
+.option__arrow:hover { opacity: 1; }
+.option:focus { background-color: var(--plate); color: var(--ink); }
+.option:focus .option__label { color: var(--ink); }
+.option:focus .option__value { color: var(--ink); }
+.option:focus .option__arrow { color: var(--ink); opacity: 1; }
+
+.meter { flex-direction: row; justify-content: space-between; align-items: center; width: 230px; height: 24px; padding: 0 12px; }
+.meter__bar { width: 13px; height: 24px; border-radius: 2px; background-color: rgba(238, 236, 228, 0.22); }
+.meter__bar--on { background-color: var(--paper); }
+.option:focus .meter__bar { background-color: rgba(14, 14, 15, 0.22); }
+.option:focus .meter__bar--on { background-color: var(--ink); }
+
+#settings-items .item, #credits-items .item { height: 62px; }
+#settings-items .item__label, #credits-items .item__label { font-size: 44px; }
+
+/* ---------- credits & quit ---------- */
+.credit__role { margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
+.credit__name { margin: 0 0 24px 0; padding: 0; font-size: 36px; -unity-font-definition: url("Fonts/Barlow-600.ttf"); }
+.credits-items { margin-top: 12px; }
+.question { margin: 0 0 22px 0; padding: 0; font-size: 38px; }
+
+/* ---------- footer ---------- */
+.hints {
+    position: absolute;
+    left: var(--left); bottom: 52px;
+    flex-direction: row;
+    align-items: center;
+    transition: opacity 0.5s ease-out;
+}
+.root--title .hints { opacity: 0; }
+.key {
+    margin: 0 10px 0 0; padding: 3px 12px 5px 12px;
+    font-size: 22px;
+    border-width: 2px; border-radius: 6px;
+    border-color: rgba(238, 236, 228, 0.55);
+}
+.hint { margin: 0 34px 0 0; padding: 0; font-size: 24px; }
+.version { position: absolute; right: 48px; bottom: 52px; margin: 0; padding: 0; font-size: 22px; color: var(--muted); }
+
+.fader {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(6, 7, 9);
+    transition: opacity 0.85s ease-in-out;
+}
+.fader--clear { opacity: 0; }
+.loading { position: absolute; right: 64px; bottom: 56px; margin: 0; font-size: 32px; opacity: 0; transition: opacity 0.3s; }
+.loading--on { opacity: 1; }
