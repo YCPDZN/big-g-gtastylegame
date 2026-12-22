@@ -1,0 +1,49 @@
+/* The train intro: film bars, the date, subtitles and the title. Shares its colours and fonts with MainMenu.uss. */
+
+.bar { position: absolute; left: 0; right: 0; height: 116px; background-color: rgb(0, 0, 0); }
+.bar--top { top: 0; }
+.bar--bottom { bottom: 0; }
+
+.date { position: absolute; left: 120px; bottom: 168px; opacity: 0; transition: opacity 0.7s ease-in-out; }
+.show-date .date { opacity: 1; }
+.date__day { margin: 0; padding: 0; font-size: 64px; -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf"); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+.date__place { margin: 0; padding: 0; font-size: 32px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+
+.subtitles { position: absolute; left: 340px; right: 340px; bottom: 140px; align-items: center; }
+.speaker {
+    margin: 0 0 2px 0; padding: 0;
+    font-size: 26px;
+    color: var(--plate);
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+}
+.speaker--far { color: rgb(150, 200, 235); }
+.words {
+    margin: 0; padding: 0;
+    font-size: 38px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+}
+.speaker.subtitle--on { opacity: 1; }
+.words.subtitle--on { opacity: 1; }
+
+.intro-fader { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(0, 0, 0); }
+
+.title {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 900px; height: 360px;
+    margin-left: -450px; margin-top: -180px;
+    background-image: url("Logo_Plate.png");
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+.show-title .title { opacity: 1; }
+
+.skip { position: absolute; right: 64px; bottom: 38px; margin: 0; padding: 0; font-size: 26px; color: var(--muted); opacity: 0; transition: opacity 0.25s; }
+.skip--on { opacity: 1; }

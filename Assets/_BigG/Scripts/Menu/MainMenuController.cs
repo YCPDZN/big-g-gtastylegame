@@ -26,6 +26,8 @@ namespace BigG
         [SerializeField] AudioClip selectSound;
         [SerializeField] AudioClip backSound;
         [SerializeField] string worldScene = "Westminster";
+        [Tooltip("What New Game opens with. Leave it empty to go straight into the world.")]
+        [SerializeField] string introScene = "TrainIntro";
         [SerializeField, Range(0f, 1f)] float musicLevel = 0.75f;
         [SerializeField, Range(0f, 1f)] float ambienceLevel = 0.5f;
 
@@ -89,7 +91,7 @@ namespace BigG
             var main = pages[Screen.Main];
             main.Clear();
             if (SaveGame.Exists) main.Add(Item("CONTINUE", () => StartCoroutine(Leave(worldScene))));
-            main.Add(Item("NEW GAME", () => StartCoroutine(Leave(worldScene))));
+            main.Add(Item("NEW GAME", () => StartCoroutine(Leave(Application.CanStreamedLevelBeLoaded(introScene) ? introScene : worldScene))));
             main.Add(Item("SETTINGS", () => Show(Screen.Settings)));
             main.Add(Item("CREDITS", () => Show(Screen.Credits)));
             main.Add(Item("QUIT", () => Show(Screen.Quit)));

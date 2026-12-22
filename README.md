@@ -20,7 +20,7 @@ from the Unity player. In game the lighting comes from URP, so it looks differen
 1. Unity Hub > Add > Add project from disk > pick this folder.
 2. The first import takes a few minutes. The project then builds its own scenes and opens **MainMenu**.
    When the world changes version (see `Settings/World.version`) it builds the new world on its own.
-3. Press Play, then New Game.
+3. Press Play, then New Game. It opens with the train intro (about 75 seconds); press any key twice to skip it.
 
 ## Controls
 | | Keyboard and mouse | Gamepad |
@@ -61,7 +61,9 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Time of day, weather, street lights | `Scripts/World/DayNight.cs`, `Weather.cs`, `StreetLightPool.cs` |
 | City data (lanes, pavements, parking, streets, districts, props) | `Environment/Westminster/Westminster.json`, read by `Scripts/World/CityData.cs` |
 | Clock hands, the London Eye | `Scripts/World/GreatClock.cs`, `SlowTurn.cs` |
-| Scene building | `Editor/WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
+| Train intro: the scene player, the words, times and camera shots | `Scripts/Intro/TrainIntro.cs`, `Intro/TrainIntro.json` |
+| Train intro: voices and sounds, its look, Gareth in his suit | `Intro`, `UI/TrainIntro.uxml`, `UI/TrainIntro.uss`, `Characters/Gareth` |
+| Scene building | `Editor/TrainIntroBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
 | Big G (rigged, 64k triangles, 4K maps) | `Characters/BigG` |
 | Westminster, its landmarks and props | `Environment/Westminster` |
 | Cars and buses | `Vehicles` |
@@ -71,6 +73,22 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Music and sounds | `Audio` |
 
 **Continue** appears on the menu once `save.json` exists (see `SaveGame.cs`); nothing writes that file yet.
+
+## The train intro
+22 December 2026. Gareth Williams is on the train to Charing Cross when Josiah Richards rings: there is a conspiracy
+against the Prime Minister, and as civil servants they can't be seen to get involved. The Prime Minister is never named.
+
+- **Your own voices:** put them in `Intro/Resources/MyVoices` as `01.mp3` to `15.mp3` (WAV and OGG work too) and press Play.
+  They can be any length: the scene stretches to fit, and Josiah is put on the phone for you. The words to record are in
+  `Voice script.txt` in the same folder, and `Intro/Subtitles.srt` has them with times.
+- **Lip sync:** `Scripts/Intro/LipSync.cs` works out Gareth's mouth from the words in `TrainIntro.json` and the recording, so
+  it follows any voice that says those words. English only.
+- **Words, times and cameras** are in `TrainIntro.json`. `Tools/Audio/train_intro.py` writes it, so change them there if you
+  mean to run that again.
+- **No intro:** clear *Intro Scene* on the *Main Menu* object in the menu scene.
+- **BIG G > Rebuild Train Intro** makes the scene again.
+
+![Gareth on the train](Docs/Screenshots/intro_gareth.jpg)
 
 ## Big G's animation
 The clips are made by `Tools/Blender/bigg_moves.py` from a gait model, with two-bone IK baked to keyframes:
@@ -97,6 +115,11 @@ Everything in the city is generated, and can be generated again:
 | `Tools/Blender/vehicles.py -- <root>` | `Vehicles/Vehicles.fbx` |
 | `Tools/Blender/street_alleys.py -- <root>` | cuts the alleys through Threadneedless Street's terraces |
 | `Tools/Blender/bigg_moves.py -- <root>` | Big G's locomotion clips, written into `BigG.fbx` |
+| `Tools/Audio/train_intro.py <root>` | the intro's voices, sounds and `TrainIntro.json` (needs `numpy`, `scipy`, `soundfile`) |
+| `Tools/Textures/train_textures.py <root>` | seat fabric, floor, phone screens and the board over the door |
+| `Tools/Blender/train_set.py -- <root>` | `Train.fbx`: the carriage and the London outside it |
+| `Tools/Blender/train_gareth.py -- <root>` | `GarethTrain.fbx`: Gareth in his suit, rigged, acting the call |
+| `Tools/Blender/render_train.py -- <root> <gareth.blend> <train.blend> <out>` | stills of each intro shot |
 | `Tools/Blender/render_shots.py -- <root> <lundown.blend> <out>` | the screenshots above |
 
 Run them with `blender -b -P <script> -- <args>`.
@@ -114,3 +137,5 @@ Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributor
 License (ODbL). `westminster_data.json`, `Westminster.json` and `Map_Westminster.png` are derived from it, so anything
 you publish with them must keep this credit. Street lines contain OS data © Crown copyright and database right.
 The full map in the game shows the credit too.
+
+The voices in the train intro are computer-generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).

@@ -1,0 +1,77 @@
+BIG G: train intro, voice script
+================================
+22 December 2026. Gareth Williams is on a train to Charing Cross. Josiah Richards rings him. Both are civil servants.
+
+HOW TO USE YOUR OWN VOICES
+1. Make one audio file for each line below. MP3, WAV and OGG all work.
+2. Name them 01, 02, 03 and so on up to 15, like this: 01.mp3
+3. Put them in this folder: Assets/_BigG/Intro/Resources/MyVoices
+4. Press Play. There is nothing to rebuild.
+
+- They can be any length. The scene, cameras and subtitles stretch to fit.
+- Gareth's lips follow your recording. Keep the words the same as below. If you change a line, change it in
+  Assets/_BigG/Intro/TrainIntro.json too, so the subtitle and his lips match.
+- Record Josiah cleanly. The game makes him sound like he's on the phone.
+- Any line you leave out keeps the voice it has now.
+- The seconds are how long the current voice takes, as a guide.
+
+01   GARETH   (2.2 seconds)
+     Josiah. I'm on the train.
+     How: Calm, a bit distracted. He's looking out of the window.
+
+02   JOSIAH   (1.9 seconds)
+     Good. Anyone sitting near you?
+     How: Low and quick. He's checking.
+
+03   GARETH   (2.6 seconds)
+     No. Carriage is empty. What's wrong?
+     How: Relaxed at first, then alert on "What's wrong?"
+
+04   JOSIAH   (3.6 seconds)
+     There's a conspiracy, Gareth. Against the Prime Minister.
+     How: Slow and serious. Leave a beat before "Against the Prime Minister."
+
+05   GARETH   (1.8 seconds)
+     You mean a leadership challenge.
+     How: Dry. He's heard this sort of thing before.
+
+06   JOSIAH   (5.1 seconds)
+     No. I mean a conspiracy. Names. Dates. Money. People inside the building.
+     How: Firm. Each word on its own: names, dates, money.
+
+07   GARETH   (1.9 seconds)
+     Then we take it upstairs.
+     How: Matter of fact.
+
+08   JOSIAH   (1.8 seconds)
+     Upstairs might be in on it.
+     How: Quiet. This is the worrying part.
+
+09   JOSIAH   (6.4 seconds)
+     Listen to me. We're civil servants. We don't pick sides, and we do not get involved. Not directly.
+     How: The key line. Slow, almost a warning. Pause before "Not directly."
+
+10   GARETH   (1.4 seconds)
+     Not directly.
+     How: Thoughtful. He has understood what that means.
+
+11   JOSIAH   (3.9 seconds)
+     No emails. No statements. Nothing with our names on it.
+     How: Clipped, like giving instructions.
+
+12   GARETH   (1.5 seconds)
+     So what do we do?
+     How: Quiet and ready.
+
+13   JOSIAH   (4.2 seconds)
+     We watch. We listen. And we make sure the right people find out.
+     How: Steady and certain.
+
+14   JOSIAH   (5.1 seconds)
+     Get off at Charing Cross, and walk. And Gareth? Don't use your work phone again.
+     How: Practical, then a sudden thought: "And Gareth?"
+
+15   GARETH   (2.8 seconds)
+     Josiah. This is my work phone.
+     How: Flat. A long pause after "Josiah."
+

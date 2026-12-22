@@ -38,15 +38,20 @@ namespace BigG.EditorTools
         static void FirstRun()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (File.Exists(MenuScene) && File.Exists(WestminsterScene) && WorldIsCurrent) return;
+            bool world = File.Exists(MenuScene) && File.Exists(WestminsterScene) && WorldIsCurrent;
+            if (world && IntroIsCurrent) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 EditorApplication.delayCall += FirstRun;
                 return;
             }
-            // A first run builds both scenes. After that a new version of the world only rebuilds the world.
+            // A first run builds every scene. After that a new version of the world or the intro only rebuilds that part.
             if (!File.Exists(MenuScene)) Build();
-            else AddWestminster();
+            else
+            {
+                if (!world) AddWestminster();
+                if (!IntroIsCurrent && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) AddIntro();
+            }
         }
 
         [MenuItem("BIG G/Open Menu Scene", priority = 0)]
@@ -58,7 +63,7 @@ namespace BigG.EditorTools
         [MenuItem("BIG G/Rebuild All Scenes", priority = 20)]
         static void Rebuild()
         {
-            if (EditorUtility.DisplayDialog("Rebuild the scenes?", "This replaces MainMenu, Westminster and the generated materials. Changes you made to them by hand will be lost.", "Rebuild", "Cancel"))
+            if (EditorUtility.DisplayDialog("Rebuild the scenes?", "This replaces MainMenu, TrainIntro, Westminster and the generated materials. Changes you made to them by hand will be lost.", "Rebuild", "Cancel"))
                 Build();
         }
 
@@ -78,6 +83,8 @@ namespace BigG.EditorTools
             BuildWestminsterScene(materials, BuildLocomotion());
             BuildMenuScene(materials, idle);
 
+            BuildIntroScene();   // last, because opening its scene unloads the materials above
+            EditorSceneManager.OpenScene(MenuScene);
             ListScenes();
             MarkWorldCurrent();
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "UI/Icon.png");

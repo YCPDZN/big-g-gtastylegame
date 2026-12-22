@@ -1,0 +1,564 @@
+{
+  "answer": 6.4,
+  "hangUp": 64.65,
+  "fadeOut": 69.65,
+  "length": 74.05,
+  "buzzes": [
+    2.9,
+    4.4,
+    5.9
+  ],
+  "score": [
+    {
+      "time": 0,
+      "level": 0
+    },
+    {
+      "time": 16.47,
+      "level": 0
+    },
+    {
+      "time": 20.03,
+      "level": 0.35
+    },
+    {
+      "time": 34.49,
+      "level": 0.55
+    },
+    {
+      "time": 40.86,
+      "level": 0.85
+    },
+    {
+      "time": 64.65,
+      "level": 0.7
+    },
+    {
+      "time": 69.55,
+      "level": 1
+    },
+    {
+      "time": 69.65,
+      "level": 0
+    }
+  ],
+  "lines": [
+    {
+      "speaker": "GARETH",
+      "text": "Josiah. I'm on the train.",
+      "start": 8.0,
+      "end": 10.22
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Good. Anyone sitting near you?",
+      "start": 10.67,
+      "end": 12.54
+    },
+    {
+      "speaker": "GARETH",
+      "text": "No. Carriage is empty. What's wrong?",
+      "start": 12.99,
+      "end": 15.57
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "There's a conspiracy, Gareth. Against the Prime Minister.",
+      "start": 16.47,
+      "end": 20.03
+    },
+    {
+      "speaker": "GARETH",
+      "text": "You mean a leadership challenge.",
+      "start": 20.93,
+      "end": 22.75
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "No. I mean a conspiracy. Names. Dates. Money. People inside the building.",
+      "start": 23.2,
+      "end": 28.34
+    },
+    {
+      "speaker": "GARETH",
+      "text": "Then we take it upstairs.",
+      "start": 29.04,
+      "end": 30.95
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Upstairs might be in on it.",
+      "start": 31.55,
+      "end": 33.39
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Listen to me. We're civil servants. We don't pick sides, and we do not get involved. Not directly.",
+      "start": 34.49,
+      "end": 40.86
+    },
+    {
+      "speaker": "GARETH",
+      "text": "Not directly.",
+      "start": 41.56,
+      "end": 43.01
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "No emails. No statements. Nothing with our names on it.",
+      "start": 43.51,
+      "end": 47.45
+    },
+    {
+      "speaker": "GARETH",
+      "text": "So what do we do?",
+      "start": 48.25,
+      "end": 49.8
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "We watch. We listen. And we make sure the right people find out.",
+      "start": 50.3,
+      "end": 54.51
+    },
+    {
+      "speaker": "JOSIAH",
+      "text": "Get off at Charing Cross, and walk. And Gareth? Don't use your work phone again.",
+      "start": 55.41,
+      "end": 60.48
+    },
+    {
+      "speaker": "GARETH",
+      "text": "Josiah. This is my work phone.",
+      "start": 61.38,
+      "end": 64.2
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "from": {
+        "x": -2.35,
+        "y": 1.42,
+        "z": 1.55
+      },
+      "to": {
+        "x": -1.95,
+        "y": 1.38,
+        "z": 1.3
+      },
+      "look": {
+        "x": 0.02,
+        "y": 1.16,
+        "z": 0.12
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 42,
+      "outside": true
+    },
+    {
+      "start": 4.55,
+      "from": {
+        "x": 0.27,
+        "y": 1.42,
+        "z": -0.13
+      },
+      "to": {
+        "x": 0.25,
+        "y": 1.39,
+        "z": -0.1
+      },
+      "look": {
+        "x": 0.06,
+        "y": 0.93,
+        "z": 0.36
+      },
+      "focus": {
+        "x": 0.06,
+        "y": 0.95,
+        "z": 0.34
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 6.75,
+      "from": {
+        "x": 0.3,
+        "y": 1.24,
+        "z": 1.62
+      },
+      "to": {
+        "x": 0.27,
+        "y": 1.24,
+        "z": 1.52
+      },
+      "look": {
+        "x": 0.03,
+        "y": 1.17,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 42,
+      "outside": false
+    },
+    {
+      "start": 10.45,
+      "from": {
+        "x": 1.0,
+        "y": 1.42,
+        "z": 4.7
+      },
+      "to": {
+        "x": 1.0,
+        "y": 1.38,
+        "z": 4.1
+      },
+      "look": {
+        "x": 0.42,
+        "y": 1.02,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 36,
+      "outside": false
+    },
+    {
+      "start": 12.77,
+      "from": {
+        "x": 0.3,
+        "y": 1.24,
+        "z": 1.62
+      },
+      "to": {
+        "x": 0.27,
+        "y": 1.24,
+        "z": 1.52
+      },
+      "look": {
+        "x": 0.03,
+        "y": 1.17,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 42,
+      "outside": false
+    },
+    {
+      "start": 16.32,
+      "from": {
+        "x": -0.16,
+        "y": 1.27,
+        "z": 1.12
+      },
+      "to": {
+        "x": -0.14,
+        "y": 1.27,
+        "z": 1.02
+      },
+      "look": {
+        "x": 0.02,
+        "y": 1.25,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 58,
+      "outside": false
+    },
+    {
+      "start": 22.98,
+      "from": {
+        "x": 0.98,
+        "y": 1.3,
+        "z": 1.12
+      },
+      "to": {
+        "x": 0.92,
+        "y": 1.3,
+        "z": 1.04
+      },
+      "look": {
+        "x": 0,
+        "y": 1.22,
+        "z": 0.03
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 62,
+      "outside": false
+    },
+    {
+      "start": 28.69,
+      "from": {
+        "x": 0.3,
+        "y": 1.24,
+        "z": 1.62
+      },
+      "to": {
+        "x": 0.27,
+        "y": 1.24,
+        "z": 1.52
+      },
+      "look": {
+        "x": 0.03,
+        "y": 1.17,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 42,
+      "outside": false
+    },
+    {
+      "start": 31.25,
+      "from": {
+        "x": 0.98,
+        "y": 1.3,
+        "z": 1.12
+      },
+      "to": {
+        "x": 0.92,
+        "y": 1.3,
+        "z": 1.04
+      },
+      "look": {
+        "x": 0,
+        "y": 1.22,
+        "z": 0.03
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 62,
+      "outside": false
+    },
+    {
+      "start": 34.19,
+      "from": {
+        "x": -0.02,
+        "y": 1.02,
+        "z": 1.34
+      },
+      "to": {
+        "x": -0.02,
+        "y": 1.05,
+        "z": 1.16
+      },
+      "look": {
+        "x": 0.03,
+        "y": 1.21,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 50,
+      "outside": false
+    },
+    {
+      "start": 43.26,
+      "from": {
+        "x": -1.75,
+        "y": 1.34,
+        "z": 0.95
+      },
+      "to": {
+        "x": -1.6,
+        "y": 1.33,
+        "z": 0.8
+      },
+      "look": {
+        "x": 0,
+        "y": 1.24,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 58,
+      "outside": true
+    },
+    {
+      "start": 47.85,
+      "from": {
+        "x": 0.3,
+        "y": 1.24,
+        "z": 1.62
+      },
+      "to": {
+        "x": 0.27,
+        "y": 1.24,
+        "z": 1.52
+      },
+      "look": {
+        "x": 0.03,
+        "y": 1.17,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 42,
+      "outside": false
+    },
+    {
+      "start": 50.05,
+      "from": {
+        "x": 1.0,
+        "y": 1.42,
+        "z": 4.7
+      },
+      "to": {
+        "x": 1.0,
+        "y": 1.38,
+        "z": 4.1
+      },
+      "look": {
+        "x": 0.42,
+        "y": 1.02,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 36,
+      "outside": false
+    },
+    {
+      "start": 54.96,
+      "from": {
+        "x": 0.98,
+        "y": 1.3,
+        "z": 1.12
+      },
+      "to": {
+        "x": 0.92,
+        "y": 1.3,
+        "z": 1.04
+      },
+      "look": {
+        "x": 0,
+        "y": 1.22,
+        "z": 0.03
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 62,
+      "outside": false
+    },
+    {
+      "start": 60.93,
+      "from": {
+        "x": -0.16,
+        "y": 1.27,
+        "z": 1.12
+      },
+      "to": {
+        "x": -0.14,
+        "y": 1.27,
+        "z": 1.02
+      },
+      "look": {
+        "x": 0.02,
+        "y": 1.25,
+        "z": 0
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 58,
+      "outside": false
+    },
+    {
+      "start": 66.0,
+      "from": {
+        "x": 0.27,
+        "y": 1.42,
+        "z": -0.13
+      },
+      "to": {
+        "x": 0.25,
+        "y": 1.39,
+        "z": -0.1
+      },
+      "look": {
+        "x": 0.06,
+        "y": 0.93,
+        "z": 0.36
+      },
+      "focus": {
+        "x": 0.06,
+        "y": 0.95,
+        "z": 0.34
+      },
+      "lens": 46,
+      "outside": false
+    },
+    {
+      "start": 67.65,
+      "from": {
+        "x": 1.02,
+        "y": 1.5,
+        "z": -2.7
+      },
+      "to": {
+        "x": 1.02,
+        "y": 1.55,
+        "z": -3.3
+      },
+      "look": {
+        "x": 0.5,
+        "y": 1.05,
+        "z": 1.2
+      },
+      "focus": {
+        "x": 0,
+        "y": 1.27,
+        "z": -0.02
+      },
+      "lens": 32,
+      "outside": false
+    }
+  ]
+}
