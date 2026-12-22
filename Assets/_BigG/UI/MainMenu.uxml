@@ -8,6 +8,10 @@
 
         <ui:VisualElement name="main" class="page" picking-mode="Ignore" />
 
+        <ui:VisualElement name="load" class="page" picking-mode="Ignore">
+            <ui:VisualElement name="load-items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="settings" class="page page--wide" picking-mode="Ignore">
             <ui:Label class="heading" text="Display" />
             <ui:VisualElement name="display-rows" class="group" picking-mode="Ignore" />
@@ -39,6 +43,19 @@
             <ui:Label class="credit__role" text="Engine" />
             <ui:Label class="credit__name" text="Made with Unity" />
             <ui:VisualElement name="credits-items" class="credits-items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="citizens" class="page page--citizens" picking-mode="Ignore">
+            <ui:Label name="citizens-count" class="heading" picking-mode="Ignore" />
+            <ui:VisualElement name="citizens-items" class="citizens__items" picking-mode="Ignore" />
+            <ui:ScrollView name="citizens-list" class="citizens__list" horizontal-scroller-visibility="Hidden" />
+            <ui:VisualElement name="citizens-back" class="citizens__items" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="creator" class="page page--creator" picking-mode="Ignore">
+            <ui:VisualElement name="creator-rows" class="creator__rows" picking-mode="Ignore" />
+            <ui:Label name="creator-summary" class="creator__summary" picking-mode="Ignore" />
+            <ui:VisualElement name="creator-items" class="citizens__items" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="quit" class="page" picking-mode="Ignore">

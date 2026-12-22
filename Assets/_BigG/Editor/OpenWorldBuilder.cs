@@ -407,30 +407,6 @@ namespace BigG.EditorTools
             return models.ToArray();
         }
 
-        // ------------------------------------------------------------------ people
-
-        static Pedestrian BuildPedestrian(Material skin, RuntimeAnimatorController locomotion)
-        {
-            var person = new GameObject("Lundoner") { layer = CharacterLayer };
-            GameObject body = PlaceCharacter(skin, locomotion);
-            body.transform.SetParent(person.transform, false);
-            foreach (SkinnedMeshRenderer r in body.GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;
-            var animator = body.GetComponent<Animator>();
-            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            var capsule = person.AddComponent<CapsuleCollider>();
-            capsule.isTrigger = true;
-            capsule.radius = 0.35f;
-            capsule.height = 1.8f;
-            capsule.center = new Vector3(0f, 0.9f, 0f);
-            var rigidbody = person.AddComponent<Rigidbody>();
-            rigidbody.isKinematic = true;
-            rigidbody.useGravity = false;
-            person.AddComponent<Pedestrian>().Configure(animator, body.transform);
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(person, Root + "Characters/BigG/Lundoner.prefab");
-            Object.DestroyImmediate(person);
-            return prefab.GetComponent<Pedestrian>();
-        }
-
         // ------------------------------------------------------------------ putting it together
 
         /// <summary>Everything the open world adds to the Lundown scene once the street, the river and the player are in.</summary>
@@ -478,7 +454,6 @@ namespace BigG.EditorTools
             traffic.Configure(BuildVehicles(materials), 1 << VehicleLayer, (1 << VehicleLayer) | (1 << CharacterLayer));
             var people = new GameObject("People").AddComponent<PedestrianSystem>();
             people.transform.SetParent(world.transform);
-            people.Configure(BuildPedestrian(materials["BigG"], locomotion));
 
             // Big G's rig fixes: feet on the ground, leaning into turns, looking about.
             Transform Bone(string name) => bigG.GetComponentsInChildren<Transform>().First(t => t.name == name);

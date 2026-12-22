@@ -42,6 +42,18 @@ namespace BigG
             Apply();
         }
 
+        public void Save(SaveData data) => (data.rain, data.wetness, data.rainTarget, data.rainSpell) = (Rain, Wetness, target, spell);
+
+        public void Load(SaveData data)
+        {
+            Rain = Mathf.Clamp01(data.rain);
+            Wetness = Mathf.Clamp01(data.wetness);
+            target = Mathf.Clamp01(data.rainTarget);
+            spell = data.rainSpell;
+            cloud = target > 0f ? 1f : 0.35f;
+            Apply();
+        }
+
         void OnDestroy()
         {
             for (int i = 0; i < surfaces.Length; i++) surfaces[i].SetFloat(SmoothnessId, wetSmoothness[i]);

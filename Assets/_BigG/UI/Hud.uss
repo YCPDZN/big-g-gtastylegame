@@ -41,6 +41,26 @@
 }
 .pause--open { display: flex; }
 .pause__items { position: absolute; left: 120px; top: 372px; }
+.pause__items .item--detailed { height: 96px; }
+.pause__items .item--detailed .item__label { font-size: 46px; }
+.pause__note { position: absolute; left: 120px; top: 306px; margin: 0; padding: 0; font-size: 28px; color: rgb(172, 176, 180); }
+
+/* Citizens, on the pause menu */
+.report {
+    position: absolute;
+    left: 420px; right: 120px; top: 372px; bottom: 80px;
+    flex-direction: row;
+    overflow: hidden;
+}
+.report__column { width: 50%; padding-right: 48px; }
+.report__heading {
+    margin: 0 0 6px 0; padding: 0;
+    font-size: 34px;
+    color: rgb(250, 196, 0);
+    -unity-font-definition: url("Fonts/BarlowCondensed-700.ttf");
+}
+.report__text { margin: 0 0 6px 0; padding: 0; font-size: 23px; white-space: normal; }
+.report__text + .report__heading { margin-top: 20px; }
 
 /* Radar, bottom left. The map is drawn 2 px to the metre; the radar shows it at about half that. */
 .radar {
@@ -144,6 +164,62 @@
 .prompt--on { opacity: 1; }
 .prompt .key { background-color: rgba(10, 10, 12, 0.7); }
 .prompt .hint { text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8); }
+
+/* Two lines when there is a car and somebody to talk to in the same place. */
+.prompt--talk { bottom: 254px; }
+
+/* Citizens: names, words and chat */
+.people { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.plate {
+    position: absolute;
+    width: 440px;
+    margin-left: -220px;
+    align-items: center;
+    translate: 0 -100%;
+}
+.plate__name, .plate__guild {
+    margin: 0; padding: 0;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("Fonts/Barlow-600.ttf");
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+.plate__name--peace { color: rgb(150, 208, 255); }
+.plate__name--own { color: rgb(240, 240, 236); }
+.plate__name--trouble { color: rgb(255, 146, 122); }
+.plate__guild { font-size: 16px; margin-top: -3px; }
+.plate__health {
+    width: 110px; height: 8px;
+    margin-top: 3px;
+    border-width: 1px; border-radius: 2px;
+    border-color: rgb(10, 10, 12);
+    background-color: rgba(10, 10, 12, 0.7);
+}
+.plate__bar { height: 100%; background-color: rgb(226, 74, 60); }
+.plate__words {
+    max-width: 420px;
+    margin: 0 0 8px 0; padding: 8px 16px 10px 16px;
+    border-radius: 12px;
+    background-color: rgba(250, 249, 244, 0.95);
+    color: rgb(14, 14, 15);
+    font-size: 22px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.feed { position: absolute; left: 64px; top: 64px; width: 620px; }
+.feed__line {
+    align-self: flex-start;
+    max-width: 620px;
+    margin: 0 0 4px 0; padding: 3px 10px 5px 10px;
+    border-radius: 5px;
+    background-color: rgba(10, 10, 12, 0.5);
+    font-size: 20px;
+    white-space: normal;
+    transition: opacity 0.9s ease-in-out;
+}
+.feed__line--news { color: rgb(200, 204, 208); }
+.feed__line--big { color: rgb(250, 196, 0); }
+.feed__line--going { opacity: 0; }
 
 /* Full map */
 .bigmap {

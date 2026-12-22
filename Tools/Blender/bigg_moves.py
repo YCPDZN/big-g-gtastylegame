@@ -25,7 +25,7 @@ FPS = 30
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = argv[0] if argv else os.getcwd()
 PREVIEW = argv[argv.index("--preview") + 1] if "--preview" in argv else None
-FBX = os.path.join(ROOT, "Assets/_BigG/Characters/BigG/BigG.fbx")
+FBX = os.environ.get("BIGG_RIG") or os.path.join(ROOT, "Assets/_BigG/Characters/BigG/BigG.fbx")  # citizens.py borrows all this for other bodies
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=FBX)
@@ -405,34 +405,35 @@ def build_all():
     return clips
 
 
-clips = build_all()
+if __name__ == "__main__":
+    clips = build_all()
 
-# Keep the original Idle; drop the rest of the old actions.
-for act in list(bpy.data.actions):
-    base = act.name.split("|")[-1]
-    if base == "Idle":
-        act.name = "Idle"
-        act.use_fake_user = True
+    # Keep the original Idle; drop the rest of the old actions.
+    for act in list(bpy.data.actions):
+        base = act.name.split("|")[-1]
+        if base == "Idle":
+            act.name = "Idle"
+            act.use_fake_user = True
+        else:
+            bpy.data.actions.remove(act)
+    made = {}
+    for name, (frames, loop) in clips.items():
+        made[name] = key(frames, name, loop)
+
+    if PREVIEW:
+        import json
+        os.makedirs(PREVIEW, exist_ok=True)
+        with open(os.path.join(PREVIEW, "clips.json"), "w") as f:
+            json.dump({n: len(fr) for n, (fr, _) in clips.items()}, f)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PREVIEW, "bigg_moves.blend"))
     else:
-        bpy.data.actions.remove(act)
-made = {}
-for name, (frames, loop) in clips.items():
-    made[name] = key(frames, name, loop)
-
-if PREVIEW:
-    import json
-    os.makedirs(PREVIEW, exist_ok=True)
-    with open(os.path.join(PREVIEW, "clips.json"), "w") as f:
-        json.dump({n: len(fr) for n, (fr, _) in clips.items()}, f)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PREVIEW, "bigg_moves.blend"))
-else:
-    # one NLA-free export with every action as its own take
-    rig.animation_data.action = bpy.data.actions["Idle"]
-    bpy.ops.export_scene.fbx(
-        filepath=FBX, use_selection=False, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
-        bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
-        bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, bake_anim_step=1.0,
-        primary_bone_axis="Y", secondary_bone_axis="X", mesh_smooth_type="FACE", use_tspace=False,
-        apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y", path_mode="STRIP",
-        embed_textures=False, use_armature_deform_only=False)
-    print("wrote", FBX)
+        # one NLA-free export with every action as its own take
+        rig.animation_data.action = bpy.data.actions["Idle"]
+        bpy.ops.export_scene.fbx(
+            filepath=FBX, use_selection=False, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
+            bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
+            bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, bake_anim_step=1.0,
+            primary_bone_axis="Y", secondary_bone_axis="X", mesh_smooth_type="FACE", use_tspace=False,
+            apply_scale_options="FBX_SCALE_NONE", axis_forward="-Z", axis_up="Y", path_mode="STRIP",
+            embed_textures=False, use_armature_deform_only=False)
+        print("wrote", FBX)

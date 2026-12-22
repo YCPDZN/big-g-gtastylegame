@@ -7,7 +7,7 @@ namespace BigG
     /// <summary>All the controls in one place: keyboard and mouse, or gamepad. Some keys do one thing on foot and another at the wheel.</summary>
     public sealed class PlayerInput : IDisposable
     {
-        readonly InputAction move, lookMouse, lookStick, run, pause, jump, interact, throttle, brake, handbrake, horn, map, clock;
+        readonly InputAction move, lookMouse, lookStick, run, pause, jump, interact, talk, throttle, brake, handbrake, horn, map, clock;
 
         public PlayerInput()
         {
@@ -22,6 +22,7 @@ namespace BigG
             pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
             jump = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonWest");
             interact = Button("Get in or out", "<Keyboard>/f", "<Gamepad>/buttonNorth");
+            talk = Button("Talk", "<Keyboard>/e", "<Gamepad>/dpad/up");
             throttle = Button("Accelerate", "<Gamepad>/rightTrigger");
             brake = Button("Brake", "<Gamepad>/leftTrigger");
             handbrake = Button("Handbrake", "<Keyboard>/space", "<Gamepad>/rightShoulder");
@@ -38,7 +39,7 @@ namespace BigG
             return action;
         }
 
-        InputAction[] All => new[] { move, lookMouse, lookStick, run, pause, jump, interact, throttle, brake, handbrake, horn, map, clock };
+        InputAction[] All => new[] { move, lookMouse, lookStick, run, pause, jump, interact, talk, throttle, brake, handbrake, horn, map, clock };
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
         public Vector2 MouseDelta => lookMouse.ReadValue<Vector2>();
@@ -47,6 +48,7 @@ namespace BigG
         public bool PausePressed => pause.WasPressedThisFrame();
         public bool JumpPressed => jump.WasPressedThisFrame();
         public bool InteractPressed => interact.WasPressedThisFrame();
+        public bool TalkPressed => talk.WasPressedThisFrame();
         public bool Handbrake => handbrake.IsPressed();
         public bool Horn => horn.IsPressed();
         public bool MapPressed => map.WasPressedThisFrame();

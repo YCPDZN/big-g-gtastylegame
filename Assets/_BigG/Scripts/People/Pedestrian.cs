@@ -1,128 +1,169 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace BigG
 {
     /// <summary>
-    /// A Lundoner out for a walk along the pavements. Runs from cars driven at them, and gets knocked
-    /// flat (and back up, grumbling) by one that doesn't stop.
+    /// Somebody walking along the pavement, minding their own business. Runs from cars driven at them, and gets knocked flat (and back
+    /// up, grumbling) by one that doesn't stop. Now and then a Citizen picks on one: most run for it, a few hit back.
     /// </summary>
-    public sealed class Pedestrian : MonoBehaviour
+    public sealed class Pedestrian : StreetPerson
     {
-        static readonly int SpeedId = Animator.StringToHash("Speed");
-        static readonly int CadenceId = Animator.StringToHash("Cadence");
-        static readonly int GroundedId = Animator.StringToHash("Grounded");
-
-        [SerializeField] Animator animator;
-        [SerializeField] Transform model;
-
-        CityData data;
+        Pavements paths;
         int from, to;
-        float pace, speed, side, downTime, scared, groundY;
-        Vector3 knock;
-        int frame;
+        float pace, side, scared, cowering, looking, phoning, legTime = 30f;
+        StreetPerson threat;
+        Speech speech;
 
-        public bool Done { get; set; }
+        /// <summary>They said something: who, and what.</summary>
+        public static event Action<StreetPerson, string> Said;
+        /// <summary>A Citizen has left one of them on the floor.</summary>
+        public static event Action<StreetPerson, Pedestrian> Floored;
 
-        public void Configure(Animator characterAnimator, Transform body)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset()
         {
-            animator = characterAnimator;
-            model = body;
+            Said = null;
+            Floored = null;
         }
 
-        public void Begin(CityData city, int node)
+        protected override float Strength => 0.55f;
+        public bool Bothered => Fighting || Down || threat || scared > 0f;
+
+        public static Pedestrian Make(Pavements paths, int node, Transform parent, CitizenLibrary library, CitizenLibrary.Body kind, int[] colours, Speech speech)
         {
-            data = city;
-            from = node;
-            to = NextFrom(node, -1);
-            pace = Random.Range(1.15f, 1.6f);
-            side = Random.Range(-0.9f, 0.9f);
-            transform.position = Target(from);
-            groundY = transform.position.y;
-            frame = Random.Range(0, 8);
-            animator.SetBool(GroundedId, true);
+            var person = Create<Pedestrian>("Londoner", paths[node], Quaternion.identity, parent, library, kind, colours);
+            person.speech = speech;
+            person.paths = paths;
+            person.from = node;
+            person.to = person.NextFrom(node, -1);
+            person.pace = Random.Range(1.2f, 1.65f);
+            person.side = Random.Range(-0.9f, 0.9f);
+            person.transform.position = person.Target(node);
+            person.transform.localScale = Vector3.one * Random.Range(0.95f, 1.04f);
+            Vector3 way = Flat(person.Target(person.to) - person.transform.position);
+            if (way.sqrMagnitude > 0.01f) person.transform.rotation = Quaternion.LookRotation(way);
+            return person;
         }
 
-        void Update()
+        protected override void Live(float dt)
         {
-            float dt = Time.deltaTime;
-            if (dt <= 0f || data == null) return;
-
-            if (downTime > 0f)
+            if (cowering > 0f)
             {
-                downTime -= dt;
-                transform.position += knock * dt;
-                knock = Vector3.Lerp(knock, Vector3.zero, 4f * dt);
-                float lie = downTime > 1.2f ? 1f : downTime / 1.2f;
-                model.localRotation = Quaternion.Slerp(model.localRotation, Quaternion.Euler(-82f * lie, 0f, 0f), 12f * dt);
-                if (downTime <= 1.2f) animator.SetBool(GroundedId, true);
-                if (downTime <= 0f) model.localRotation = Quaternion.identity;
+                cowering -= dt;
+                Stand(dt);
+                if (cowering <= 0f) body.Rest();
+                return;
+            }
+            if (phoning > 0f && !threat && scared <= 0f)
+            {
+                phoning -= dt;
+                Stand(dt);
+                if (phoning <= 0f) body.Rest();
                 return;
             }
 
             // Cars coming at them fast: run.
             PlayerController player = City.Instance ? City.Instance.Player : null;
-            if (player && player.Vehicle && player.Vehicle.Velocity.sqrMagnitude > 30f &&
-                (player.Vehicle.transform.position - transform.position).sqrMagnitude < 100f) scared = 3.5f;
+            if (player && player.Vehicle && player.Vehicle.Velocity.sqrMagnitude > 30f && DistanceTo(player.Vehicle.transform.position) < 10f) scared = 3.5f;
             scared -= dt;
-            float wanted = scared > 0f ? 4.8f : pace;
-            speed = Mathf.MoveTowards(speed, wanted, 4f * dt);
+            if (threat && (scared <= 0f || DistanceTo(threat.transform.position) > 30f)) threat = null;
 
-            Vector3 goal = Target(to);
-            Vector3 step = goal - transform.position;
-            step.y = 0f;
-            if (step.magnitude < 0.5f)
+            looking -= dt;
+            if (looking <= 0f)
+            {
+                looking = Random.Range(8f, 25f);
+                if (scared <= 0f && Random.value < 0.12f)
+                {
+                    phoning = Random.Range(6f, 14f);
+                    body.Play("Phone", 0.4f);
+                    return;
+                }
+            }
+
+            legTime -= dt;
+            if (Head(Target(to), scared > 0f ? RunSpeed : pace, 0.5f, dt) || Stuck || legTime < 0f)
             {
                 int was = from;
                 from = to;
-                to = NextFrom(to, was);
-                return;
+                to = Stuck ? was : NextFrom(to, was);
+                legTime = Vector3.Distance(paths[from], paths[to]) / pace + 4f;   // if it takes longer, somebody is in the way: leave it
             }
-            Vector3 heading = step.normalized;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(heading), 6f * dt);
-            Vector3 at = transform.position + transform.forward * (speed * dt);
-
-            // Keep their feet on whatever's underneath (kerbs, the park, the odd slope).
-            if (++frame % 6 == 0 && Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out RaycastHit hit, 3f, 1, QueryTriggerInteraction.Ignore))
-                groundY = hit.point.y;
-            at.y = Mathf.Lerp(at.y, groundY, 10f * dt);
-            transform.position = at;
-
-            animator.SetFloat(SpeedId, speed);
-            animator.SetFloat(CadenceId, speed < 1.5f ? Mathf.Clamp(speed / 1.5f, 0.6f, 1f) : 1f);
         }
+
+        protected override void Challenged(StreetPerson by, bool friendly)
+        {
+            if (Down || Opponent) return;
+            float r = Random.value;
+            if (r < 0.18f)
+            {
+                Say("civ.fight");
+                Attack(by);
+            }
+            else RunFrom(by, r < 0.5f);
+        }
+
+        protected override void Hurt(StreetPerson by)
+        {
+            Say(Random.value < 0.5f ? "civ.hit" : "civ.flee");
+            if (Opponent && Health > 0.35f) return;
+            StopFighting();
+            RunFrom(by, Random.value < 0.3f);
+        }
+
+        void RunFrom(StreetPerson by, bool freezes)
+        {
+            threat = by;
+            scared = 8f;
+            phoning = 0f;
+            if (freezes)
+            {
+                cowering = Random.Range(1.5f, 3.5f);
+                body.Play("Cower", 0.2f);
+            }
+            else if (cowering <= 0f) body.Rest(0.15f);
+            // Away from whoever it is, whichever end of this bit of pavement that means.
+            Vector3 away = Flat(transform.position - by.transform.position);
+            if (Vector3.Dot(away, Flat(paths[to] - transform.position)) < 0f) (from, to) = (to, from);
+        }
+
+        protected override void Lost(StreetPerson by)
+        {
+            threat = null;
+            cowering = phoning = 0f;
+            Say("civ.hit");
+            Floored?.Invoke(by, this);
+        }
+
+        protected override void HitByCar(VehicleController car)
+        {
+            cowering = phoning = 0f;
+            Say("car.base");
+        }
+
+        protected override void BackUp() => Say("civ.up");
+
+        public void Thank(string who) => Say("civ.thanks", who);
+
+        void Say(string kind, string other = null) => Said?.Invoke(this, speech?.Passerby(kind, other));
 
         Vector3 Target(int node)
         {
-            Vector3 p = data.WalkNodes[node];
-            Vector3 other = data.WalkNodes[node == to ? from : to];
-            Vector3 along = p - other;
-            along.y = 0f;
+            Vector3 p = paths[node], along = Flat(p - paths[node == to ? from : to]);
             Vector3 across = along.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, along.normalized) : Vector3.zero;
             return p + across * side;
         }
 
         int NextFrom(int node, int previous)
         {
-            int[] links = data.WalkLinks[node];
-            if (links.Length == 0) return node;
-            if (links.Length == 1) return links[0];
+            IReadOnlyList<int> links = paths.From(node);
+            if (links.Count == 0) return node;
+            if (links.Count == 1) return links[0];
             int pick;
-            do pick = links[Random.Range(0, links.Length)]; while (pick == previous);
+            do pick = links[Random.Range(0, links.Count)]; while (pick == previous);
             return pick;
-        }
-
-        void OnTriggerEnter(Collider other)
-        {
-            if (downTime > 0f || !other.attachedRigidbody) return;
-            if (!other.attachedRigidbody.TryGetComponent(out VehicleController car)) return;
-            Vector3 v = car.Velocity;
-            if (v.magnitude < 3.5f) return;
-            downTime = 4f;
-            knock = Vector3.ClampMagnitude(v * 0.6f, 7f) + Vector3.up * 0f;
-            transform.rotation = Quaternion.LookRotation(-new Vector3(v.x, 0f, v.z));
-            animator.SetBool(GroundedId, false);   // the fall pose, laid flat
-            speed = 0f;
-            animator.SetFloat(SpeedId, 0f);
         }
     }
 }

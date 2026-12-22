@@ -126,6 +126,12 @@ namespace BigG
             nightSky.SetFloat(ExposureId, nightExposure);
         }
 
+        public void SetHour(float to)
+        {
+            hour = Mathf.Repeat(to, 24f);
+            Apply();
+        }
+
         public void SkipHour() => hour = Mathf.Repeat(hour + 1f, 24f);
 
         void Update()

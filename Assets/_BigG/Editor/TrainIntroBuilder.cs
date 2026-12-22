@@ -95,7 +95,7 @@ namespace BigG.EditorTools
 
         static Material IntroLit(string name, Color colour, float smoothness, float metallic = 0f, string map = null, float glow = 0f)
         {
-            Material m = NewMaterial((name.StartsWith("Office") ? "" : "Train") + name, "Universal Render Pipeline/Lit");
+            Material m = NewMaterial((name.StartsWith("Office") || name.StartsWith("Citizen") ? "" : "Train") + name, "Universal Render Pipeline/Lit");
             m.SetColor("_BaseColor", colour);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);

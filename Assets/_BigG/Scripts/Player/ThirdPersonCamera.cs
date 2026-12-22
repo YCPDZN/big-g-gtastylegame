@@ -23,6 +23,19 @@ namespace BigG
         Vector3 pivot, pivotVelocity;
         float yaw, pitch = 7f, reach, idleLook;
 
+        bool aimed;
+
+        public float Yaw => yaw;
+        public float Pitch => pitch;
+
+        /// <summary>Points it somewhere in particular, for a saved game. Can be called before it starts.</summary>
+        public void Look(float toYaw, float toPitch)
+        {
+            yaw = toYaw;
+            pitch = Mathf.Clamp(toPitch, pitchLimits.x, pitchLimits.y);
+            aimed = true;
+        }
+
         public void Configure(PlayerController target, LayerMask solidLayers)
         {
             player = target;
@@ -32,8 +45,8 @@ namespace BigG
         void Start()
         {
             view = GetComponent<Camera>();
-            yaw = player.transform.eulerAngles.y;
-            pivot = player.transform.position + Vector3.up * height;
+            if (!aimed) yaw = player.transform.eulerAngles.y;
+            pivot = player.Position + Vector3.up * height;
             reach = distance;
         }
 

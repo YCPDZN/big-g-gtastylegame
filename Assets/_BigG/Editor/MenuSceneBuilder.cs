@@ -39,7 +39,7 @@ namespace BigG.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             bool world = File.Exists(MenuScene) && File.Exists(WestminsterScene) && WorldIsCurrent;
-            if (world && IntroIsCurrent) return;
+            if (world && IntroIsCurrent && CitizensAreCurrent) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 EditorApplication.delayCall += FirstRun;
@@ -49,6 +49,7 @@ namespace BigG.EditorTools
             if (!File.Exists(MenuScene)) Build();
             else
             {
+                if (!CitizensAreCurrent) BuildCitizens();
                 if (!world) AddWestminster();
                 if (!IntroIsCurrent && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) AddIntro();
             }
@@ -76,6 +77,7 @@ namespace BigG.EditorTools
             foreach (string old in new[] { "RingBoard", "RingOrange", "RingWhite", "CraneSteel" }) AssetDatabase.DeleteAsset(Materials + old + ".mat");
             ImportSettings();
             SetUpRendering();
+            BuildCitizens();
             RuntimeAnimatorController idle = BuildAnimator();
             Dictionary<string, Material> materials = BuildMaterials();
             BuildPanel();

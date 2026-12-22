@@ -47,6 +47,8 @@ namespace BigG
         public VehicleController Nearby { get; private set; }
         public Vector3 Position => Vehicle ? Vehicle.transform.position : transform.position;
         public Animator Animator => animator;
+        /// <summary>Where he last had his feet on the ground: somewhere safe to come back to.</summary>
+        public Vector3 Footing { get; private set; }
 
         public void Configure(Animator characterAnimator, Transform cameraTransform, LayerMask vehicleLayers, LayerMask solidLayers)
         {
@@ -59,7 +61,7 @@ namespace BigG
         void Awake()
         {
             body = GetComponent<CharacterController>();
-            start = transform.position;
+            start = Footing = transform.position;
             startFacing = transform.rotation;
         }
 
@@ -94,6 +96,7 @@ namespace BigG
             float target = push < 0.05f ? 0f : Input.Run ? fast * push : walkSpeed * Mathf.Max(push, 0.6f);
             bool grounded = body.isGrounded;
             airTime = grounded ? 0f : airTime + dt;
+            if (grounded) Footing = transform.position;
             float grip = airTime > 0.2f ? 0.25f : 1f;   // little say over where he goes once he's in the air
             speed = Mathf.MoveTowards(speed, target, (target > speed ? acceleration : braking) * grip * dt);
 
@@ -160,7 +163,7 @@ namespace BigG
             return best;
         }
 
-        void GetIn(VehicleController car)
+        public void GetIn(VehicleController car)
         {
             Vehicle = car;
             Nearby = null;
@@ -215,10 +218,19 @@ namespace BigG
                 safe = data.WalkNodes[data.NearestWalkNode(transform.position)] + Vector3.up * 0.2f;
                 facing = transform.rotation;
             }
+            Stand(safe, facing);
+        }
+
+        /// <summary>Puts him somewhere, for a saved game.</summary>
+        public void Place(Vector3 at, float heading) => Stand(at + Vector3.up * 0.1f, Quaternion.Euler(0f, heading, 0f));
+
+        void Stand(Vector3 at, Quaternion facing)
+        {
             body.enabled = false;
-            transform.SetPositionAndRotation(safe, facing);
+            transform.SetPositionAndRotation(at, facing);
             body.enabled = true;
             fall = speed = 0f;
+            Footing = at;
             Physics.SyncTransforms();
         }
     }

@@ -6,7 +6,8 @@ An open world set in the real **Westminster**: about 2 x 1.65 km of central Lond
 the South Bank and from Trafalgar Square to Lambeth Bridge. The streets, building outlines, river, parks and
 bus stops come from map data, so the way from Big Ben to the Palace is the real one. It has traffic that stops
 at the lights, red buses, parked cars you can get into, a day and night cycle, and rain
-that comes and goes.
+that comes and goes. **Citizens** live in it: characters you can make yourself, who behave like the other players of an
+online game.
 
 ![Big Ben from Parliament Square](Docs/Screenshots/westminster_parliament_square.jpg)
 ![Dusk from Westminster Bridge](Docs/Screenshots/westminster_dusk.jpg)
@@ -31,9 +32,43 @@ from the Unity player. In game the lighting comes from URP, so it looks differen
 | Get in or out of a car | F | Y / Triangle |
 | Drive | W / S, A / D | right trigger / left trigger, left stick |
 | Handbrake, horn | Space, H | right bumper, left stick press |
+| Talk to a Citizen | E | D-pad up |
 | Map | M | View / Select |
 | Skip an hour | T | |
-| Pause | Esc | Start |
+| Pause, save, load | Esc | Start |
+
+## Saving
+**The game never saves by itself.** Press Esc, then **Save Game**, and pick one of three slots. Saving over a slot asks first.
+It keeps where you are, which way you are facing, the car you are in, the time, the weather, and how all the Citizens stand
+with each other and with you. **Continue** on the main menu loads your latest save and puts you back on that spot, with no intro.
+**Load Game**, there and on the pause menu, picks any of them. Story scenes can't be saved.
+
+The files are `save1.json` to `save3.json` in Unity's persistent data folder (on Windows
+`%userprofile%\AppData\LocalLow\<company>\<product>`).
+
+## Citizens
+**Main menu > Citizens** lists who lives in the city and is where you make more, up to 100. Choose a name, a model (Gareth, Peter
+or Josiah), the colours of what they wear and their temperament, and say something about them if you like: *"Shy, loves trains"* changes how
+they behave and what they say. Only the Citizens change colour. They have their own copies of the models, so the three characters in the
+story stay as they are. Until you make any, 40 ready-made ones live there. The list is kept in `citizens.json`, which is written
+when you save, add or delete a Citizen on that page.
+
+![Citizens in colours of their own](Docs/Screenshots/citizens.jpg)
+
+*The three models in six outfits, rendered in Blender.*
+
+- They explore the city, chat, race, dance, spar, make friends and enemies, gain levels, found guilds and go to war.
+- Those who look for trouble attack passers-by. Those who keep the peace step in.
+- **They never attack Big G.** A fight can only be between a `StreetPerson` and another, and the player isn't one. Run them over and
+  they like you less, and that is all.
+- Stop and talk to one a few times and they count you as a friend.
+- **Esc > Citizens** shows guilds, wars, your friends and the latest news.
+
+The behaviour started as the residents of NOSTRAVECTOR, with that game's story taken out.
+
+**Adding a model** (the women, for instance): give it the skeleton and clips with `Tools/Blender/citizens.py`, its colour mask with
+`citizen_attire.py`, add an entry to `CitizenBodies` in `Editor/CitizenBuilder.cs` with `female = true`, and change `CitizensVersion`.
+The menu, the crowd and the names pick it up from there.
 
 ## What is where in the city
 The origin is Big Ben, +x is east, +z is north and one unit is a metre.
@@ -57,14 +92,18 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Foot IK, leaning into turns, head look | `Scripts/Player/ProceduralRig.cs` |
 | Cars: arcade raycast physics, lights, engine sound | `Scripts/Vehicles/VehicleController.cs` |
 | Traffic: lanes, lights, parked cars | `Scripts/Vehicles/TrafficAgent.cs`, `TrafficSystem.cs` |
-| People on the pavements | `Scripts/People` |
+| Citizens: who they are, guilds and feuds, what they do, what they say | `Scripts/Citizens` (`Citizen`, `Society`, `CitizenCrowd` and `CitizenAgent`, `Resources/CitizenLines.json`) |
+| Citizens: models, clothes, colours | `Characters/Citizens`, `CitizenLibrary.cs` (the palette), `CitizenBody.cs`, `Editor/CitizenBuilder.cs` |
+| Citizens: menu pages, names and chat on screen | `Scripts/Menu/MainMenuController.Citizens.cs`, `Scripts/World/CitizenOverlay.cs` |
+| Saving | `Scripts/Core/SaveGame.cs`, `GameState.cs`, `Scripts/World/PauseMenu.cs` |
+| Passers-by, walking routes, fighting | `Scripts/People` |
 | Time of day, weather, street lights | `Scripts/World/DayNight.cs`, `Weather.cs`, `StreetLightPool.cs` |
 | City data (lanes, pavements, parking, streets, districts, props) | `Environment/Westminster/Westminster.json`, read by `Scripts/World/CityData.cs` |
 | Clock hands, the London Eye | `Scripts/World/GreatClock.cs`, `SlowTurn.cs` |
 | Story scenes: the player, the words, times and camera shots | `Scripts/Intro/StoryScene.cs`, `TrainIntro.cs`, `OfficeScene.cs`, `Intro/TrainIntro.json`, `Intro/OfficeScene.json` |
 | Story scenes: voices and sounds, look, characters, sets | `Intro`, `UI/TrainIntro.*`, `UI/OfficeScene.uxml`, `Characters/Gareth`, `Josiah`, `Peter`, `Environment/Train`, `Office` |
 | Codex: who's who, and the disclaimer | `Scripts/Menu/Codex.cs`, portraits in `UI` |
-| Scene building | `Editor/TrainIntroBuilder.cs`, `OfficeSceneBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
+| Scene building | `Editor/TrainIntroBuilder.cs`, `OfficeSceneBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `CitizenBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
 | Big G (rigged, 64k triangles, 4K maps) | `Characters/BigG` |
 | Westminster, its landmarks and props | `Environment/Westminster` |
 | Cars and buses | `Vehicles` |
@@ -72,8 +111,6 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Thames set (bridge, palace, wheel, City, phone box) | `Environment/Harbour` |
 | Threadneedless Street | `Environment/Street` |
 | Music and sounds | `Audio` |
-
-**Continue** appears on the menu once `save.json` exists (see `SaveGame.cs`); nothing writes that file yet.
 
 ## The story so far
 All of it is on 22 December 2026, and all of it is fiction.
@@ -123,6 +160,8 @@ Everything in the city is generated, and can be generated again:
 | `Tools/Blender/vehicles.py -- <root>` | `Vehicles/Vehicles.fbx` |
 | `Tools/Blender/street_alleys.py -- <root>` | cuts the alleys through Threadneedless Street's terraces |
 | `Tools/Blender/bigg_moves.py -- <root>` | Big G's locomotion clips, written into `BigG.fbx` |
+| `Tools/Blender/citizens.py <root>` | the Citizens' models: lighter copies of the three characters with 18 clips each (needs `bpy`) |
+| `Tools/Blender/citizen_attire.py <root>` | their textures: clothes in grey, and which piece is which |
 | `Tools/Audio/train_intro.py <root>` | the intro's voices, sounds and `TrainIntro.json` (needs `numpy`, `scipy`, `soundfile`) |
 | `Tools/Textures/train_textures.py <root>` | seat fabric, floor, phone screens and the board over the door |
 | `Tools/Blender/train_set.py -- <root>` | `Train.fbx`: the carriage and the London outside it |
@@ -142,9 +181,11 @@ Run them with `blender -b -P <script> -- <args>`.
 - Where a building's height isn't mapped it is estimated. Facades suit the building's type; only the landmarks above follow the real fronts.
 - Statues stand in the right places under the right names, but the figures are generic.
 - The land is flat, and the Underground and most shop names are left out.
-- There are no people on the pavements: the only model for them was Big G's, tinted. Tick `Spawn People` on the
-  `People` object to bring them back once `Lundoner.prefab` has its own model.
-- There are no missions, wanted levels or saving yet.
+- The Citizens and the save system have been compiled and the crowd simulated outside Unity, but not yet played in it.
+- Passers-by use the Citizens' three models, so there are only men for now. Untick `Passers By` on the `People` object to do
+  without them. `Lundoner.prefab`, the old one made from Big G, is no longer used.
+- Citizens talk in text only. They walk the pavements and cross where paths meet, without waiting for the lights.
+- There are no missions or wanted levels yet.
 
 ## Credits
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database

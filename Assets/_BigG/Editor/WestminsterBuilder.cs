@@ -442,7 +442,6 @@ namespace BigG.EditorTools
             traffic.Configure(models, 1 << VehicleLayer, (1 << VehicleLayer) | (1 << CharacterLayer));
             var people = new GameObject("People").AddComponent<PedestrianSystem>();
             people.transform.SetParent(world.transform);
-            people.Configure(BuildPedestrian(materials["BigG"], locomotion));
 
             // Big G's rig fixes: feet on the ground, leaning into turns, looking about.
             Transform Bone(string name) => bigG.GetComponentsInChildren<Transform>().First(t => t.name == name);

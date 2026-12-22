@@ -154,6 +154,51 @@
 .codex__text { margin: 0; padding: 0; font-size: 27px; white-space: normal; }
 .codex__disclaimer { margin: 26px 0 0 500px; padding: 0; font-size: 22px; white-space: normal; color: var(--muted); }
 
+/* The main list has two more lines once there is a save. */
+.page--main-long { top: 330px; }
+.page--main-long .item { height: 66px; }
+.page--main-long .item--detailed { height: 88px; }
+.page--main-long .item__label { font-size: 50px; }
+#load-items .item--detailed { height: 92px; }
+#load-items .item--detailed .item__label { font-size: 44px; }
+
+/* ---------- citizens ---------- */
+.item__detail {
+    margin: -8px 0 0 0; padding: 0;
+    font-size: 21px;
+    color: var(--muted);
+}
+.item--detailed { padding-bottom: 8px; }
+.item--detailed:focus .item__detail { color: var(--ink); }
+.page--citizens { top: 296px; width: 760px; }
+.page--creator { top: 296px; width: 800px; }
+.citizens__items .item { height: 50px; margin-bottom: 4px; }
+.citizens__items .item__label { font-size: 36px; }
+.citizens__list { height: 440px; margin: 10px 0 10px 0; }
+.citizens__list .item { height: 72px; align-self: stretch; margin-right: 24px; }
+.citizens__list .item__label { font-size: 34px; }
+.creator__rows .option { height: 52px; }
+.option__swatch {
+    width: 58px; height: 30px;
+    margin-right: 10px;
+    border-width: 2px; border-radius: 5px;
+    border-color: rgba(238, 236, 228, 0.55);
+}
+.option:focus .option__swatch { border-color: var(--ink); }
+.option--long .option__value { width: 210px; }
+.option--text .option__value, .option--text .option__field { width: 600px; flex-shrink: 1; -unity-text-align: middle-right; padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option__value--empty { color: var(--muted); }
+.option__field { margin: 0; font-size: 28px; color: var(--ink); }
+.option__field > .unity-text-field__input {
+    height: 42px;
+    padding: 0 12px;
+    border-width: 0; border-radius: 5px;
+    background-color: rgb(255, 250, 230);
+    color: var(--ink);
+    -unity-text-align: middle-left;
+}
+.creator__summary { margin: 10px 0 12px 0; padding: 0; height: 30px; font-size: 24px; color: var(--muted); }
+
 /* ---------- credits & quit ---------- */
 .credit__role { margin: 0; padding: 0; font-size: 26px; color: var(--muted); }
 .credit__name { margin: 0 0 24px 0; padding: 0; font-size: 36px; -unity-font-definition: url("Fonts/Barlow-600.ttf"); }

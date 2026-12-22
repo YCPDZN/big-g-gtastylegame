@@ -6,7 +6,7 @@ namespace BigG
 {
     /// <summary>
     /// In-game overlay: fade in, the district card, the radar and clock, the speedometer, the "get in"
-    /// prompt, the full map, control hints, and the pause menu.
+    /// prompt, the full map, control hints, and the pause menu (PauseMenu.cs). Names, speech and chat are in CitizenOverlay.cs.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class GameHud : MonoBehaviour
@@ -25,9 +25,10 @@ namespace BigG
         [SerializeField] string mapTitle = "LUNDOWN";
         [SerializeField] string mapCredit = "";
 
-        VisualElement root, fader, pausePage, card, radarMap, radarPlayer, north, speedo, prompt, bigMap, bigMapFrame, bigMapPlayer;
-        Label street, city, district, clock, speed, carName, promptText;
-        MenuEntry resume, leave;
+        VisualElement root, fader, pausePage, card, radarMap, radarPlayer, north, speedo, prompt, talkPrompt, bigMap, bigMapFrame, bigMapPlayer;
+        Label street, city, district, clock, speed, carName, promptText, talkText;
+        PauseMenu menu;
+        CitizenOverlay people;
         bool paused, leaving, mapOpen;
         string shownDistrict, shownStreet;
         float districtTimer, cardTimer;
@@ -69,14 +70,15 @@ namespace BigG
             carName = root.Q<Label>("car-name");
             prompt = root.Q("prompt");
             promptText = root.Q<Label>("prompt-text");
+            talkPrompt = root.Q("talk-prompt");
+            talkText = root.Q<Label>("talk-text");
+            talkText.enableRichText = false;
             bigMap = root.Q("bigmap");
             bigMapFrame = root.Q("bigmap-frame");
             bigMapPlayer = root.Q("bigmap-player");
 
-            var items = root.Q("pause-items");
-            items.Clear();
-            items.Add(resume = new MenuEntry("RESUME", () => SetPaused(false)));
-            items.Add(leave = new MenuEntry("MAIN MENU", Leave));
+            menu = new PauseMenu(root, () => SetPaused(false), Leave, choice => effects.PlayOneShot(choice ? selectSound : moveSound));
+            people = new CitizenOverlay(root);
             root.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
 
             fader.RemoveFromClassList("fader--clear");
@@ -128,6 +130,7 @@ namespace BigG
         void OnDisable()
         {
             GameSettings.Changed -= ApplyVolumes;
+            people?.Close();
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
@@ -138,11 +141,12 @@ namespace BigG
             if (player.Input.PausePressed)
             {
                 if (mapOpen) ToggleMap();
-                else SetPaused(!paused);
+                else if (!paused) SetPaused(true);
+                else if (!menu.Back()) SetPaused(false);
             }
             if (paused)
             {
-                if (root.focusController?.focusedElement is not MenuEntry) resume.Focus();
+                menu.KeepFocus();
                 return;
             }
             if (player.Input.MapPressed) ToggleMap();
@@ -164,6 +168,13 @@ namespace BigG
             bool offer = player.Nearby && !car;
             prompt.EnableInClassList("prompt--on", offer || (car && car.Velocity.magnitude < 3f));
             promptText.text = car ? "Get out" : player.Nearby ? $"Get in the {player.Nearby.DisplayName.ToLowerInvariant()}" : promptText.text;
+
+            CitizenAgent near = !car && CitizenCrowd.Instance ? CitizenCrowd.Instance.Nearest(player.Position, 2.8f) : null;
+            bool chat = near && !near.Talking;
+            talkPrompt.EnableInClassList("prompt--on", chat);
+            if (chat) talkText.text = $"Talk to {near.Citizen.name}";
+            if (chat && player.Input.TalkPressed) CitizenCrowd.Instance.Talk(near);
+            people.Update();
         }
 
         void UpdateRadar()
@@ -245,28 +256,24 @@ namespace BigG
             pausePage.EnableInClassList("pause--open", pause);
             UnityEngine.Cursor.lockState = pause ? CursorLockMode.None : CursorLockMode.Locked;
             UnityEngine.Cursor.visible = pause;
-            if (pause) resume.Focus();
+            if (pause) menu.Open();
             if (!silent) effects.PlayOneShot(selectSound);
         }
 
         void OnMove(NavigationMoveEvent evt)
         {
-            if (paused && evt.direction is NavigationMoveEvent.Direction.Up or NavigationMoveEvent.Direction.Down)
-            {
-                (root.focusController.focusedElement == resume ? leave : resume).Focus();
-                effects.PlayOneShot(moveSound);
-            }
+            if (paused && !leaving && evt.direction == NavigationMoveEvent.Direction.Up) menu.Move(-1);
+            else if (paused && !leaving && evt.direction == NavigationMoveEvent.Direction.Down) menu.Move(1);
             evt.StopPropagation();
             root.focusController.IgnoreEvent(evt);
         }
 
-        void Leave()
+        void Leave(string scene)
         {
             if (leaving) return;
             leaving = true;
-            effects.PlayOneShot(selectSound);
             fader.RemoveFromClassList("fader--clear");
-            root.schedule.Execute(() => SceneManager.LoadScene("MainMenu")).ExecuteLater(900);
+            root.schedule.Execute(() => SceneManager.LoadScene(scene)).ExecuteLater(900);
         }
 
         void ApplyVolumes()

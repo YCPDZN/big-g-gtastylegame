@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace BigG
 {
-    public enum MenuShot { Title, Main, Panel }
+    public enum MenuShot { Title, Main, Panel, Citizen }
 
     /// <summary>
     /// Moves the menu camera between framed shots, with a little handheld drift and mouse parallax on top.
@@ -26,6 +26,8 @@ namespace BigG
         [SerializeField] Shot title;
         [SerializeField] Shot main;
         [SerializeField] Shot panel;
+        [Tooltip("Head to toe, for the Citizens pages.")]
+        [SerializeField] Shot citizen = new Shot { position = new Vector3(1.0f, 1.25f, 5.3f), lookAt = new Vector3(1.05f, 0.93f, 0f), focalLength = 50f };
         [SerializeField] Transform focus;
         [SerializeField] Volume volume;
         [SerializeField] float blendTime = 1.1f;
@@ -50,7 +52,7 @@ namespace BigG
 
         public void Show(MenuShot shot) => current = shot;
 
-        Shot Target => current switch { MenuShot.Title => title, MenuShot.Main => main, _ => panel };
+        Shot Target => current switch { MenuShot.Title => title, MenuShot.Main => main, MenuShot.Citizen => citizen, _ => panel };
 
         void Awake()
         {

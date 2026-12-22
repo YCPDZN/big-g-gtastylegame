@@ -10,13 +10,14 @@ using UnityEngine.UIElements;
 namespace BigG
 {
     /// <summary>
-    /// Runs the front end: title card, main list, settings, codex, credits and quit prompt.
+    /// Runs the front end: title card, main list, saves, settings, codex, credits and quit prompt. The CITIZENS pages are in
+    /// MainMenuController.Citizens.cs.
     /// Layout is in MainMenu.uxml, looks are in MainMenu.uss.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public sealed class MainMenuController : MonoBehaviour
+    public sealed partial class MainMenuController : MonoBehaviour
     {
-        enum Screen { Title, Main, Settings, Codex, Credits, Quit, Leaving }
+        enum Screen { Title, Main, Load, Citizens, Creator, Settings, Codex, Credits, Quit, Leaving }
 
         [SerializeField] MenuCameraRig cameraRig;
         [SerializeField] AudioSource music;
@@ -67,6 +68,9 @@ namespace BigG
             root.Q<Label>("version").text = $"v{Application.version}";
 
             pages[Screen.Main] = root.Q("main");
+            pages[Screen.Load] = root.Q("load");
+            pages[Screen.Citizens] = root.Q("citizens");
+            pages[Screen.Creator] = root.Q("creator");
             pages[Screen.Settings] = root.Q("settings");
             pages[Screen.Codex] = root.Q("codex");
             pages[Screen.Credits] = root.Q("credits");
@@ -74,7 +78,7 @@ namespace BigG
             BuildPages();
 
             root.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationCancelEvent>(_ => Back(), TrickleDown.TrickleDown);
+            root.RegisterCallback<NavigationCancelEvent>(_ => { if (!TextRow.Typing) Back(); }, TrickleDown.TrickleDown);
             root.RegisterCallback<FocusInEvent>(OnFocusIn);
             GameSettings.Changed += ApplyVolumes;
 
@@ -92,12 +96,42 @@ namespace BigG
         {
             var main = pages[Screen.Main];
             main.Clear();
-            if (SaveGame.Exists) main.Add(Item("CONTINUE", () => StartCoroutine(Leave(worldScene))));
-            main.Add(Item("NEW GAME", () => StartCoroutine(Leave(Application.CanStreamedLevelBeLoaded(introScene) ? introScene : worldScene))));
+            SaveData latest = SaveGame.Latest();
+            if (latest != null)
+            {
+                MenuEntry resume = Item("CONTINUE", () => Resume(latest));
+                resume.Detail = $"{latest.Title}, {latest.Details}";
+                main.Add(resume);
+                main.Add(Item("LOAD GAME", () => Show(Screen.Load)));
+            }
+            main.Add(Item("NEW GAME", () =>
+            {
+                SaveGame.Loading = null;
+                StartCoroutine(Leave(Application.CanStreamedLevelBeLoaded(introScene) ? introScene : worldScene));
+            }));
+            if (CitizenLibrary.Load())
+            {
+                BuildCitizens();
+                main.Add(Item("CITIZENS", OpenCitizens));
+            }
             main.Add(Item("SETTINGS", () => Show(Screen.Settings)));
             main.Add(Item("CODEX", () => Show(Screen.Codex)));
             main.Add(Item("CREDITS", () => Show(Screen.Credits)));
             main.Add(Item("QUIT", () => Show(Screen.Quit)));
+
+            main.EnableInClassList("page--main-long", latest != null);
+
+            var load = pages[Screen.Load].Q("load-items");
+            load.Clear();
+            for (int i = 0; i < SaveGame.Slots; i++)
+            {
+                SaveData save = SaveGame.Read(i);
+                if (save == null) continue;
+                MenuEntry entry = Item(save.Title, () => Resume(save));
+                entry.Detail = $"Slot {i + 1}. {save.Details}";
+                load.Add(entry);
+            }
+            load.Add(Item("BACK", Back, silent: true));
 
             var quit = pages[Screen.Quit].Q("quit-items");
             quit.Clear();
@@ -128,6 +162,9 @@ namespace BigG
             settingsItems.Clear();
             settingsItems.Add(Item("BACK", Back, silent: true));
         }
+
+        /// <summary>Back into the city, where the save was made. No intro.</summary>
+        void Resume(SaveData save) => StartCoroutine(Leave(GameState.Prepare(save, worldScene)));
 
         /// <summary>A list of people. Moving to a name shows that person.</summary>
         void BuildCodex(VisualElement page)
@@ -193,24 +230,30 @@ namespace BigG
                 return;
             }
 
+            if (TextRow.Typing) return;
+
             // Clicking empty space drops focus. Put it back so keyboard and gamepad keep working.
             if (rows.Count > 0 && !rows.Contains(root.focusController?.focusedElement as VisualElement)) FocusRow(lastIndex[screen], true);
         }
 
-        void Show(Screen next)
+        void Show(Screen next, bool keepPlace = false)
         {
             screen = next;
             bool panel = next == Screen.Settings || next == Screen.Codex || next == Screen.Credits;
             root.EnableInClassList("root--title", next == Screen.Title);
             root.EnableInClassList("root--panel", panel);
             root.EnableInClassList("root--codex", next == Screen.Codex);
+            bool people = next is Screen.Citizens or Screen.Creator;
+            if (!people) preview?.Visible(false);
             foreach (var page in pages) page.Value.EnableInClassList("page--open", page.Key == next);
-            cameraRig.Show(next == Screen.Title ? MenuShot.Title : panel ? MenuShot.Panel : MenuShot.Main);
+            cameraRig.Show(next == Screen.Title ? MenuShot.Title : people ? MenuShot.Citizen : panel ? MenuShot.Panel : MenuShot.Main);
 
             rows.Clear();
             if (!pages.TryGetValue(next, out var open)) return;
-            open.Query<VisualElement>().Where(e => e is MenuEntry || e is OptionRow).ToList(rows);
-            if (next != Screen.Main || !lastIndex.ContainsKey(next)) lastIndex[next] = 0;
+            open.Query<VisualElement>().Where(e => e is MenuEntry || e is OptionRow || e is TextRow).ToList(rows);
+            rows.RemoveAll(e => e.style.display == DisplayStyle.None);
+            if (next == Screen.Citizens) lastIndex[next] = CitizenRow();
+            else if (!lastIndex.ContainsKey(next) || (next != Screen.Main && !keepPlace)) lastIndex[next] = 0;
             FocusRow(lastIndex[next], true);
         }
 
@@ -224,12 +267,12 @@ namespace BigG
                 return;
             }
             Play(backSound);
-            Show(Screen.Main);
+            Show(screen == Screen.Creator ? Screen.Citizens : Screen.Main);
         }
 
         void OnMove(NavigationMoveEvent evt)
         {
-            if (rows.Count > 0)
+            if (rows.Count > 0 && !TextRow.Typing)   // W, A, S and D are letters while somebody is typing
             {
                 int index = lastIndex[screen];
                 switch (evt.direction)
@@ -243,15 +286,23 @@ namespace BigG
                         FocusRow((index + 1) % rows.Count, false);
                         break;
                     case NavigationMoveEvent.Direction.Left:
-                        (rows[index] as OptionRow)?.Step(-1);
+                        StepRow(rows[index], -1);
                         break;
                     case NavigationMoveEvent.Direction.Right:
-                        (rows[index] as OptionRow)?.Step(1);
+                        StepRow(rows[index], 1);
                         break;
                 }
             }
             evt.StopPropagation();
             root.focusController.IgnoreEvent(evt);
+        }
+
+        void StepRow(VisualElement row, int by)
+        {
+            (row as OptionRow)?.Step(by);
+            if (row is not TextRow words) return;
+            words.Suggest(by);
+            Play(moveSound);
         }
 
         void FocusRow(int index, bool quiet)

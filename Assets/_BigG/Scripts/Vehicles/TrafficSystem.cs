@@ -52,6 +52,18 @@ namespace BigG
             obstacles = blockers;
         }
 
+        /// <summary>Puts one particular car on the road: the one the player was in when they saved. Null if there is no such model.</summary>
+        public VehicleController Bring(string model, Color paint, Vector3 at, Quaternion facing)
+        {
+            Model found = System.Array.Find(models, m => m.prefab && m.prefab.name == model);
+            if (found == null) return null;
+            VehicleController car = Instantiate(found.prefab, at, facing, transform);
+            car.name = found.prefab.name;
+            car.Repaint(paint);
+            loose.Add(car);
+            return car;
+        }
+
         void Start()
         {
             data = City.Instance.Data;

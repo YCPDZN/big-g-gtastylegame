@@ -1,0 +1,725 @@
+{
+ "sets": [
+  {
+   "key": "greet.base",
+   "lines": [
+    "All right?",
+    "Morning. Or whatever it is now.",
+    "You all right?",
+    "Hello, hello.",
+    "Afternoon, probably."
+   ]
+  },
+  {
+   "key": "greet.friend",
+   "lines": [
+    "There he is! Big G!",
+    "Big G! Good to see you, mate.",
+    "Oi oi, it’s Big G.",
+    "You’re a sight for sore eyes."
+   ]
+  },
+  {
+   "key": "greet.shy",
+   "lines": [
+    "Oh. Hi.",
+    "Um. Hello.",
+    "Hi. Sorry. Hi."
+   ]
+  },
+  {
+   "key": "greet.cheerful",
+   "lines": [
+    "Hello! Lovely day for it!",
+    "Hiya! Isn’t {place} brilliant?"
+   ]
+  },
+  {
+   "key": "greet.grumpy",
+   "lines": [
+    "What.",
+    "Yeah, yeah. Hello.",
+    "If you’re selling something, no."
+   ]
+  },
+  {
+   "key": "greet.charming",
+   "lines": [
+    "Well, hello there.",
+    "Looking sharp, my friend."
+   ]
+  },
+  {
+   "key": "greet.trouble",
+   "lines": [
+    "What you looking at? Only joking.",
+    "Relax. You’re all right, you are."
+   ]
+  },
+  {
+   "key": "greet.formal",
+   "lines": [
+    "Good day to you.",
+    "A pleasure, I’m sure."
+   ]
+  },
+  {
+   "key": "intro.base",
+   "lines": [
+    "I’m {me}. I work {job}, when I work.",
+    "Name’s {me}. I work {job}. Someone has to be.",
+    "{me}. I’m usually around {place}."
+   ]
+  },
+  {
+   "key": "intro.shy",
+   "lines": [
+    "I’m, er, {me}. I don’t normally talk to people."
+   ]
+  },
+  {
+   "key": "intro.proud",
+   "lines": [
+    "You’ll have heard of me. {me}. No? You will."
+   ]
+  },
+  {
+   "key": "intro.trouble",
+   "lines": [
+    "{me}. Don’t worry, you’re not on my list."
+   ]
+  },
+  {
+   "key": "intro.peace",
+   "lines": [
+    "{me}. If anyone gives you grief round here, give me a shout."
+   ]
+  },
+  {
+   "key": "muse.base",
+   "lines": [
+    "Is it me or is {place} getting busier?",
+    "I only came out for milk.",
+    "Every road in this city is being dug up. Every one.",
+    "That’s it, I’m getting the bus.",
+    "My phone’s on four percent. Living dangerously.",
+    "Three pound eighty for a coffee. It had better know my name.",
+    "Someone on the Tube smiled at me today. Reported it, obviously.",
+    "I walked it. Quicker than the District line.",
+    "You can always tell a tourist. They look up.",
+    "I’m sure that crane’s moved."
+   ]
+  },
+  {
+   "key": "muse.rain",
+   "lines": [
+    "Lovely. Rain. What a surprise.",
+    "My umbrella’s at home. Where it’s dry.",
+    "It’s not even proper rain. It’s just damp with ambition.",
+    "I’ve got one good pair of shoes and I’m wearing them. Typical."
+   ]
+  },
+  {
+   "key": "muse.night",
+   "lines": [
+    "City looks better with the lights on.",
+    "Last train’s in a bit. I’ll miss it. I always do.",
+    "Night bus it is, then."
+   ]
+  },
+  {
+   "key": "muse.grumpy",
+   "lines": [
+    "Walk faster or walk somewhere else.",
+    "Everyone in this city stops dead at the top of the stairs.",
+    "I hate it here. Wouldn’t live anywhere else."
+   ]
+  },
+  {
+   "key": "muse.cheerful",
+   "lines": [
+    "Look at that skyline! Never gets old.",
+    "What a day. What a city."
+   ]
+  },
+  {
+   "key": "muse.lazy",
+   "lines": [
+    "I need a sit down.",
+    "I’ve done four hundred steps. That’s plenty.",
+    "There should be more benches."
+   ]
+  },
+  {
+   "key": "muse.curious",
+   "lines": [
+    "Did you know the bell is Big Ben, not the tower? Everyone knows. Still.",
+    "I wonder who lives up there."
+   ]
+  },
+  {
+   "key": "muse.dramatic",
+   "lines": [
+    "This city will be the END of me.",
+    "I have never been so betrayed by a sandwich."
+   ]
+  },
+  {
+   "key": "muse.sarcastic",
+   "lines": [
+    "Oh good, roadworks. I was worried we’d run out.",
+    "No, please, do walk four across. I love the road."
+   ]
+  },
+  {
+   "key": "muse.trouble",
+   "lines": [
+    "Someone round here’s going to get a slap today.",
+    "I’m bored. Never a good sign."
+   ]
+  },
+  {
+   "key": "muse.peace",
+   "lines": [
+    "All quiet. Let’s keep it that way.",
+    "I don’t look for trouble. I just stand near it."
+   ]
+  },
+  {
+   "key": "muse.calm",
+   "lines": [
+    "No rush. It’ll all still be there."
+   ]
+  },
+  {
+   "key": "muse.funny",
+   "lines": [
+    "I told my boss I’d be five minutes. That was Tuesday.",
+    "I asked for directions and got a life story."
+   ]
+  },
+  {
+   "key": "likes.football",
+   "lines": [
+    "Did you see the match? Don’t tell me. I recorded it.",
+    "Five a side Thursday. We’re short of a keeper. And a defence."
+   ]
+  },
+  {
+   "key": "likes.food",
+   "lines": [
+    "There’s a place round the corner that does a bacon roll that’ll change your life.",
+    "I could murder a curry."
+   ]
+  },
+  {
+   "key": "likes.music",
+   "lines": [
+    "I’ve got a tune stuck in my head and it’s only got four words.",
+    "Saw a busker at Embankment who was better than anything on the radio."
+   ]
+  },
+  {
+   "key": "likes.history",
+   "lines": [
+    "They’ve been arguing in that building for hundreds of years, you know.",
+    "Every street round here’s named after someone who owed someone money."
+   ]
+  },
+  {
+   "key": "likes.money",
+   "lines": [
+    "Buy low, sell high, get the bus.",
+    "I’ve got a business idea. I can’t tell you what it is. Mainly because I don’t know."
+   ]
+  },
+  {
+   "key": "likes.walking",
+   "lines": [
+    "Best way to see London, on foot. Free, too.",
+    "Along the river and back. Clears the head."
+   ]
+  },
+  {
+   "key": "likes.scrapping",
+   "lines": [
+    "I’m not saying I start fights. I finish other people’s.",
+    "You ever been in a proper scrap? Sorts the week right out."
+   ]
+  },
+  {
+   "key": "likes.cars",
+   "lines": [
+    "Listen to that engine. Needs a new belt.",
+    "I’d have that one over there. Not at that price, mind."
+   ]
+  },
+  {
+   "key": "likes.gossip",
+   "lines": [
+    "You didn’t hear this from me.",
+    "I know something about somebody. That’s all I’m saying."
+   ]
+  },
+  {
+   "key": "job.office",
+   "lines": [
+    "I’ve got a two o’clock. It could have been an email.",
+    "If one more person says ‘circle back’ to me."
+   ]
+  },
+  {
+   "key": "job.driver",
+   "lines": [
+    "I drive the 87. Be nice to me.",
+    "People run for the bus. I’ve seen them. I’ve seen all of them."
+   ]
+  },
+  {
+   "key": "job.barista",
+   "lines": [
+    "I spell the names wrong on purpose.",
+    "Oat milk. It’s always oat milk."
+   ]
+  },
+  {
+   "key": "job.builder",
+   "lines": [
+    "Up at five, home by four, asleep by six.",
+    "See that scaffolding? Mine. Don’t lean on it."
+   ]
+  },
+  {
+   "key": "job.nurse",
+   "lines": [
+    "Twelve-hour shift, then another one. I’m fine. This is my fine face."
+   ]
+  },
+  {
+   "key": "job.teacher",
+   "lines": [
+    "Thirty kids, one glue stick. You do the maths."
+   ]
+  },
+  {
+   "key": "job.courier",
+   "lines": [
+    "Third floor, no lift. It’s always third floor, no lift."
+   ]
+  },
+  {
+   "key": "job.chef",
+   "lines": [
+    "I cook all night and have cereal for dinner."
+   ]
+  },
+  {
+   "key": "job.civil",
+   "lines": [
+    "I can’t tell you what I do. It’s not secret. It’s just very hard to explain."
+   ]
+  },
+  {
+   "key": "job.security",
+   "lines": [
+    "I stand by a door. You’d be amazed what comes through a door."
+   ]
+  },
+  {
+   "key": "job.student",
+   "lines": [
+    "I’ve got an essay due yesterday."
+   ]
+  },
+  {
+   "key": "job.sales",
+   "lines": [
+    "I could sell you that lamp post. Don’t tempt me."
+   ]
+  },
+  {
+   "key": "friend.base",
+   "lines": [
+    "{friend}’s a good one. Known them ages.",
+    "You met {friend}? Salt of the earth.",
+    "If you see {friend}, tell them they still owe me a tenner."
+   ]
+  },
+  {
+   "key": "enemy.base",
+   "lines": [
+    "If you see {enemy}, you haven’t seen me.",
+    "{enemy}. Don’t get me started.",
+    "Me and {enemy} have got unfinished business."
+   ]
+  },
+  {
+   "key": "guild.base",
+   "lines": [
+    "I run with {guild}. Best people in London.",
+    "{guild}. We look after our own.",
+    "You ever need a hand, ask for {guild}."
+   ]
+  },
+  {
+   "key": "war.base",
+   "lines": [
+    "Keep your head down, mate. {guild} and {rivals} are at it again.",
+    "{rivals} started it. {guild} will finish it."
+   ]
+  },
+  {
+   "key": "noguild.base",
+   "lines": [
+    "Everyone’s in a crew these days. I’m keeping my options open.",
+    "I might start my own guild. Can’t be that hard."
+   ]
+  },
+  {
+   "key": "bye.base",
+   "lines": [
+    "Right, I’m off. See you about.",
+    "Take care of yourself.",
+    "Anyway. Things to do.",
+    "Mind how you go."
+   ]
+  },
+  {
+   "key": "bye.friend",
+   "lines": [
+    "See you soon, Big G.",
+    "Look after yourself, big man."
+   ]
+  },
+  {
+   "key": "ding.base",
+   "lines": [
+    "Level {level}! Get in!",
+    "Level {level}. Told you I was getting better.",
+    "Did you feel that? Level {level}."
+   ]
+  },
+  {
+   "key": "ding.shy",
+   "lines": [
+    "Oh. Level {level}. That’s nice."
+   ]
+  },
+  {
+   "key": "ding.proud",
+   "lines": [
+    "Level {level}. About time somebody noticed."
+   ]
+  },
+  {
+   "key": "attack.base",
+   "lines": [
+    "Right. That’s it.",
+    "Come here, you.",
+    "You and me. Now.",
+    "I’ve had enough of you, {b}."
+   ]
+  },
+  {
+   "key": "attack.enemy",
+   "lines": [
+    "{b}! I’ve been looking for you.",
+    "Well, well. {b}.",
+    "You’ve got some nerve coming round here, {b}."
+   ]
+  },
+  {
+   "key": "attack.war",
+   "lines": [
+    "This is for {guild}!",
+    "{guild}! Over here! Found one!",
+    "Wrong side of the river, {b}!"
+   ]
+  },
+  {
+   "key": "attack.civ",
+   "lines": [
+    "What are you looking at?",
+    "You bumped into me.",
+    "That’s my bit of pavement.",
+    "Nice shoes. Shame."
+   ]
+  },
+  {
+   "key": "defend.base",
+   "lines": [
+    "Oi! Leave them alone!",
+    "Pick on someone who’s looking!",
+    "Not on my street, you don’t.",
+    "That’s enough of that!"
+   ]
+  },
+  {
+   "key": "help.base",
+   "lines": [
+    "Hold on, {b}! I’m coming!",
+    "Nobody touches {b}!",
+    "Two on one? Suits me."
+   ]
+  },
+  {
+   "key": "win.base",
+   "lines": [
+    "And stay down.",
+    "Anyone else?",
+    "That’s what you get.",
+    "Didn’t even spill my coffee."
+   ]
+  },
+  {
+   "key": "win.peace",
+   "lines": [
+    "Didn’t want to do that.",
+    "Told you to leave it."
+   ]
+  },
+  {
+   "key": "lose.base",
+   "lines": [
+    "All right, all right! You win.",
+    "I slipped.",
+    "This isn’t over.",
+    "That’s going to leave a mark."
+   ]
+  },
+  {
+   "key": "flee.base",
+   "lines": [
+    "No thank you!",
+    "I’ve got a bus to catch!",
+    "Not the face!"
+   ]
+  },
+  {
+   "key": "car.base",
+   "lines": [
+    "OI! Watch where you’re going!",
+    "Are you having a laugh?",
+    "It’s called a pavement!",
+    "I’m all right! I’m all right. Ow."
+   ]
+  },
+  {
+   "key": "civ.hit",
+   "lines": [
+    "What was that for?",
+    "Help! Somebody!",
+    "Take the phone! It’s cracked anyway!",
+    "I’m just trying to get to work!"
+   ]
+  },
+  {
+   "key": "civ.flee",
+   "lines": [
+    "Help!",
+    "Somebody’s gone mad!",
+    "Somebody call the police!",
+    "Not again!"
+   ]
+  },
+  {
+   "key": "civ.fight",
+   "lines": [
+    "Oh, you’ve picked the wrong one today.",
+    "I do boxercise, you know!"
+   ]
+  },
+  {
+   "key": "civ.up",
+   "lines": [
+    "I’m moving to Kent.",
+    "That’s it. I’m working from home.",
+    "I’m writing to my MP."
+   ]
+  },
+  {
+   "key": "civ.thanks",
+   "lines": [
+    "Thank you! Honestly, thank you.",
+    "You’re a star, {b}."
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "kind": "chat",
+   "first": "You coming out Friday, {b}?",
+   "second": "Depends. Whose round is it?"
+  },
+  {
+   "kind": "chat",
+   "first": "Did you hear about {place}?",
+   "second": "I heard. I don’t believe a word of it."
+  },
+  {
+   "kind": "chat",
+   "first": "You look tired, {b}.",
+   "second": "I look like this all the time."
+  },
+  {
+   "kind": "chat",
+   "first": "How’s work?",
+   "second": "It’s still there."
+  },
+  {
+   "kind": "chat",
+   "first": "I’m thinking of moving out of London.",
+   "second": "You say that every year."
+  },
+  {
+   "kind": "chat",
+   "first": "Got the time, {b}?",
+   "second": "You’ve got a phone in your hand."
+  },
+  {
+   "kind": "chat",
+   "first": "You ever been up the wheel?",
+   "second": "I’ve lived here all my life. Of course I haven’t."
+  },
+  {
+   "kind": "chat",
+   "first": "What did you have for lunch?",
+   "second": "Regret, mostly."
+  },
+  {
+   "kind": "chat",
+   "first": "They’re putting the fares up again.",
+   "second": "What for? The scenery?"
+  },
+  {
+   "kind": "chat",
+   "first": "You owe me a drink, {b}.",
+   "second": "I bought you one! In March!"
+  },
+  {
+   "kind": "chat",
+   "first": "Nice day for it.",
+   "second": "For what?"
+  },
+  {
+   "kind": "chat",
+   "first": "I saw someone famous yesterday.",
+   "second": "Who?"
+  },
+  {
+   "kind": "shake",
+   "first": "Good to meet you properly, {b}.",
+   "second": "And you, mate. About time."
+  },
+  {
+   "kind": "shake",
+   "first": "You’re all right, you are, {b}.",
+   "second": "So are you. Don’t tell anyone."
+  },
+  {
+   "kind": "shake",
+   "first": "No hard feelings?",
+   "second": "None. Well. One or two."
+  },
+  {
+   "kind": "guild",
+   "first": "How’s the crew, {b}?",
+   "second": "Holding up. Need more people. Better ones."
+  },
+  {
+   "kind": "guild",
+   "first": "{guild}, assemble.",
+   "second": "Please stop saying that."
+  },
+  {
+   "kind": "guild",
+   "first": "We need a meeting.",
+   "second": "We had a meeting. It was about meetings."
+  },
+  {
+   "kind": "argue",
+   "first": "You pushed in front of me, {b}.",
+   "second": "There wasn’t even a queue!"
+  },
+  {
+   "kind": "argue",
+   "first": "Say that again.",
+   "second": "I’ll say it slower if it helps."
+  },
+  {
+   "kind": "argue",
+   "first": "You’re bang out of order, {b}.",
+   "second": "I’m out of order? This whole street’s out of order!"
+  },
+  {
+   "kind": "argue",
+   "first": "I know it was you.",
+   "second": "Prove it."
+  },
+  {
+   "kind": "argue",
+   "first": "Your lot are a joke.",
+   "second": "At least we’re a funny one."
+  },
+  {
+   "kind": "spar",
+   "first": "Come on then, {b}, show us what you’ve got.",
+   "second": "Mind the shirt."
+  },
+  {
+   "kind": "spar",
+   "first": "First one to touch the floor buys lunch.",
+   "second": "You’d better have your card on you."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "Not bad. Not bad.",
+   "second": "I was going easy on you."
+  },
+  {
+   "kind": "sparEnd",
+   "first": "Same time tomorrow?",
+   "second": "Give me a week."
+  },
+  {
+   "kind": "dance",
+   "first": "This is my song!",
+   "second": "There’s no music, {b}. Oh, go on then."
+  },
+  {
+   "kind": "dance",
+   "first": "Bet you can’t do this.",
+   "second": "Nobody should do that."
+  },
+  {
+   "kind": "race",
+   "first": "Race you!",
+   "second": "In these shoes?"
+  },
+  {
+   "kind": "race",
+   "first": "Last one there gets the coffees!",
+   "second": "That’s not fair, you’ve started!"
+  },
+  {
+   "kind": "raceEnd",
+   "first": "And the crowd goes wild!",
+   "second": "I had a stone in my shoe."
+  },
+  {
+   "kind": "raceEnd",
+   "first": "Too slow, {b}.",
+   "second": "I stopped to look at the view."
+  },
+  {
+   "kind": "walk",
+   "first": "Walk with me?",
+   "second": "Go on. I need the steps."
+  },
+  {
+   "kind": "walk",
+   "first": "Heading that way?",
+   "second": "I am now."
+  }
+ ]
+}
