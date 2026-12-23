@@ -37,7 +37,11 @@ namespace BigG
         readonly List<TrafficAgent> driving = new List<TrafficAgent>();
         readonly Dictionary<int, VehicleController> parkedAt = new Dictionary<int, VehicleController>();
         readonly List<VehicleController> loose = new List<VehicleController>();   // crashed, or left by the player
-        readonly List<Lane> roads = new List<Lane>();
+        const float Block = 200f;
+        readonly Dictionary<(int, int), List<Lane>> roads = new Dictionary<(int, int), List<Lane>>();   // by where their middles are
+        readonly Dictionary<(int, int), List<int>> spaces = new Dictionary<(int, int), List<int>>();     // the same for places to park
+        readonly List<int> kerbside = new List<int>();   // the ones near enough
+        float longest;
         readonly List<Lane> nearby = new List<Lane>();   // the ones worth spawning on
         Vector3 surveyed = Vector3.positiveInfinity;
         CityData data;
@@ -67,7 +71,28 @@ namespace BigG
         void Start()
         {
             data = City.Instance.Data;
-            foreach (Lane lane in data.Lanes) if (!lane.IsTurn && lane.Length > 20f) roads.Add(lane);
+            foreach (Lane lane in data.Lanes)
+            {
+                if (lane.IsTurn || lane.Length <= 20f) continue;
+                In(roads, lane.Middle).Add(lane);
+                longest = Mathf.Max(longest, lane.Length);
+            }
+            for (int i = 0; i < data.Parking.Length; i++) In(spaces, data.Parking[i].position).Add(i);
+        }
+
+        static List<T> In<T>(Dictionary<(int, int), List<T>> blocks, Vector3 at)
+        {
+            (int, int) block = (Mathf.FloorToInt(at.x / Block), Mathf.FloorToInt(at.z / Block));
+            if (!blocks.TryGetValue(block, out List<T> there)) blocks[block] = there = new List<T>();
+            return there;
+        }
+
+        static IEnumerable<T> Within<T>(Dictionary<(int, int), List<T>> blocks, Vector3 at, float reach)
+        {
+            for (int x = Mathf.FloorToInt((at.x - reach) / Block); x <= Mathf.FloorToInt((at.x + reach) / Block); x++)
+                for (int z = Mathf.FloorToInt((at.z - reach) / Block); z <= Mathf.FloorToInt((at.z + reach) / Block); z++)
+                    if (blocks.TryGetValue((x, z), out List<T> there))
+                        foreach (T one in there) yield return one;
         }
 
         void Update()
@@ -140,20 +165,23 @@ namespace BigG
             {
                 surveyed = focus;
                 nearby.Clear();
-                foreach (Lane lane in roads)
+                foreach (Lane lane in Within(roads, focus, spawnFar + longest * 0.5f + 40f))
                     if (!Far(lane.Middle, focus, spawnFar + lane.Length * 0.5f + 40f)) nearby.Add(lane);
+                kerbside.Clear();
+                foreach (int spot in Within(spaces, focus, 170f)) if (!Far(data.Parking[spot].position, focus, 170f)) kerbside.Add(spot);
             }
             int tries = filled ? 4 : 400;
             for (int t = 0; t < tries && driving.Count < moving; t++) SpawnDriving(focus, filled ? spawnNear : 18f);
             filled = true;
             if (parkedAt.Count < parked)
             {
-                for (int i = 0; i < data.Parking.Length && parkedAt.Count < parked; i++)
+                foreach (int i in kerbside)
                 {
+                    if (parkedAt.Count >= parked) break;
                     if (parkedAt.ContainsKey(i)) continue;
                     Pose spot = data.Parking[i];
                     float d = Vector3.Distance(spot.position, focus);
-                    if (d > 120f || (d < 40f && Visible(spot.position, 60f))) continue;
+                    if (d > 120f || (d < 40f && Visible(spot.position, 60f)) || !CityCells.Solid(spot.position)) continue;
                     if (Physics.CheckBox(spot.position + Vector3.up, new Vector3(1f, 0.8f, 2.4f), spot.rotation, vehicles, QueryTriggerInteraction.Ignore)) continue;
                     VehicleController car = Make(spot.position, spot.rotation, false, out _);
                     car.SetTraffic(true);
@@ -169,7 +197,7 @@ namespace BigG
             float along = Random.Range(4f, lane.Length - 4f);
             Vector3 at = lane.Sample(along, out Vector3 direction);
             float d = Vector3.Distance(at, focus);
-            if (d < near || d > spawnFar) return;
+            if (d < near || d > spawnFar || !CityCells.Solid(at)) return;
             if (d < 130f && Visible(at, 200f)) return;
             if (Physics.CheckBox(at + Vector3.up, new Vector3(1.2f, 0.8f, 6f), Quaternion.LookRotation(direction), vehicles, QueryTriggerInteraction.Ignore)) return;
 

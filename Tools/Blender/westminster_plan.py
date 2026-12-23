@@ -253,24 +253,30 @@ class Arm:
         self.trim = 3.0
 
 
-NODES = collections.defaultdict(list)
-for _r in CARS:
-    NODES[_r["a"]].append(Arm(_r, _r["a"], True))
-    NODES[_r["b"]].append(Arm(_r, _r["b"], False))
-NODE_AT = {}
-for n, arms in NODES.items():
-    a = arms[0]
-    NODE_AT[n] = a.road["c"][0] if a.start else a.road["c"][-1]
-    for a in arms:
-        need = 3.0
-        for b in arms:
-            if a is b:
-                continue
-            t = abs((a.angle - b.angle + math.pi) % (2 * math.pi) - math.pi)
-            if t < 2.65:
-                t = max(t, 0.35)
-                need = max(need, (b.hw + a.hw * math.cos(t)) / math.sin(t) + 2.2)
-        a.trim = min(need, 26.0, 0.40 * a.road["g"].length)
+def meet(cars):
+    """Where streets meet: the arms at each junction, how far back each one is cut, and where the junction is."""
+    nodes = collections.defaultdict(list)
+    for r in cars:
+        nodes[r["a"]].append(Arm(r, r["a"], True))
+        nodes[r["b"]].append(Arm(r, r["b"], False))
+    node_at = {}
+    for n, arms in nodes.items():
+        a = arms[0]
+        node_at[n] = a.road["c"][0] if a.start else a.road["c"][-1]
+        for a in arms:
+            need = 3.0
+            for b in arms:
+                if a is b:
+                    continue
+                t = abs((a.angle - b.angle + math.pi) % (2 * math.pi) - math.pi)
+                if t < 2.65:
+                    t = max(t, 0.35)
+                    need = max(need, (b.hw + a.hw * math.cos(t)) / math.sin(t) + 2.2)
+            a.trim = min(need, 26.0, 0.40 * a.road["g"].length)
+    return nodes, node_at
+
+
+NODES, NODE_AT = meet(CARS)
 NODE_ID = {n: i for i, n in enumerate(sorted(NODES))}
 
 
@@ -284,16 +290,25 @@ for n in list(SIGNALS):        # not two sets of lights within a car's length of
     for m in list(SIGNALS):
         if n < m and n in SIGNALS and math.dist(NODE_AT[n], NODE_AT[m]) < 32 and len(NODES[m]) <= len(NODES[n]) and not any(a.road["ow"] for a in NODES[m]):
             SIGNALS.discard(m)
-for n, arms in NODES.items():
-    main = max(arms, key=lambda a: a.hw)
-    off = lambda a: abs((a.angle - main.angle + math.pi / 2) % math.pi - math.pi / 2)
-    for a in arms:
-        a.axis = 0 if off(a) < 0.7 else 1
-    if all(a.axis == 0 for a in arms):
-        max(arms, key=off).axis = 1
+
+
+def set_axes(nodes):
+    """Which arms of a junction get their green light together."""
+    for arms in nodes.values():
+        main = max(arms, key=lambda a: a.hw)
+        off = lambda a: abs((a.angle - main.angle + math.pi / 2) % math.pi - math.pi / 2)
+        for a in arms:
+            a.axis = 0 if off(a) < 0.7 else 1
+        if all(a.axis == 0 for a in arms):
+            max(arms, key=off).axis = 1
+
+
+set_axes(NODES)
 
 
 def lane_offsets(r):
+    if "o" in r:                # worked out already (Tools/London)
+        return r["o"]
     w = r["w"]
     if r["ow"]:
         lw = w / r["l"]
@@ -318,7 +333,7 @@ def bezier(p0, d0, p1, d1):
     return out
 
 
-def plan_lanes():
+def plan_lanes(CARS=CARS, NODES=NODES, SIGNALS=SIGNALS, NODE_ID=NODE_ID):
     """Directed lanes. Traffic keeps left. Lane 0 is nearest the middle of the road."""
     lanes = []
     into, outof = collections.defaultdict(list), collections.defaultdict(list)

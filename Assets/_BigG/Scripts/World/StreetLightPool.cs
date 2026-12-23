@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BigG
 {
     /// <summary>
-    /// There are hundreds of street lamps and only a handful of real lights. Every few frames the lights
+    /// There are thousands of street lamps and only a handful of real lights. Every few frames the lights
     /// move to the lamps nearest the camera (weighted towards what's in front of it) and fade in there.
     /// Further off, the lamp heads glow on their own.
     /// </summary>
@@ -15,10 +15,13 @@ namespace BigG
         [SerializeField] Color sodium = new Color(1f, .78f, .52f);
         [SerializeField] Color lantern = new Color(1f, .62f, .32f);
 
-        readonly List<Vector3> heads = new List<Vector3>();
-        readonly List<bool> lanterns = new List<bool>();
+        const float Reach = 130f;
+
+        readonly List<CityCells.Lamp> lamps = new List<CityCells.Lamp>();        // the ones that are always there; CityCells has the rest
+        readonly List<CityCells.Lamp> close = new List<CityCells.Lamp>();
+        readonly HashSet<CityCells.Lamp> wanted = new HashSet<CityCells.Lamp>();
         Light[] lights;
-        int[] assigned;
+        CityCells.Lamp[] assigned;
         float[] fade;
         float timer;
 
@@ -26,17 +29,11 @@ namespace BigG
         {
             foreach (CityData.PropData prop in City.Instance.Data.props)
             {
-                bool dolphin = prop.t == "DolphinLamp", river = prop.t == "RiverLamp" || dolphin;
-                if (prop.t != "StreetLamp" && !river) continue;
-                Vector3 at = new Vector3(prop.p[0], prop.p[1], prop.p[2]);
-                // The street lamp's head reaches 1.7 m out over the road; the river lantern sits on top of its post.
-                Vector3 head = river ? new Vector3(0f, dolphin ? 3.4f : 3.9f, 0f) : new Vector3(-1.7f, 7.55f, 0f);
-                heads.Add(at + Quaternion.Euler(0f, prop.r, 0f) * head);
-                lanterns.Add(river);
+                if (prop.t is "StreetLamp" or "RiverLamp" or "DolphinLamp") lamps.Add(LampAt(prop.t, new Vector3(prop.p[0], prop.p[1], prop.p[2]), prop.r));
             }
 
             lights = new Light[count];
-            assigned = new int[count];
+            assigned = new CityCells.Lamp[count];
             fade = new float[count];
             for (int i = 0; i < count; i++)
             {
@@ -52,8 +49,15 @@ namespace BigG
                 light.shadowNormalBias = 0.3f;
                 light.enabled = false;
                 lights[i] = light;
-                assigned[i] = -1;
             }
+        }
+
+        /// <summary>Where the light comes from. The street lamp's head reaches 1.7 m out over the road; the lanterns sit on top of their posts.</summary>
+        public static CityCells.Lamp LampAt(string kind, Vector3 at, float turn)
+        {
+            bool lantern = kind != "StreetLamp";
+            Vector3 head = lantern ? new Vector3(0f, kind == "DolphinLamp" ? 3.4f : 3.9f, 0f) : new Vector3(-1.7f, 7.55f, 0f);
+            return new CityCells.Lamp { Head = at + Quaternion.Euler(0f, turn, 0f) * head, Lantern = lantern };
         }
 
         void Update()
@@ -67,11 +71,11 @@ namespace BigG
             }
             for (int i = 0; i < lights.Length; i++)
             {
-                fade[i] = Mathf.MoveTowards(fade[i], assigned[i] >= 0 ? 1f : 0f, Time.deltaTime * 3f);
+                fade[i] = Mathf.MoveTowards(fade[i], assigned[i] != null ? 1f : 0f, Time.deltaTime * 3f);
                 Light light = lights[i];
                 light.enabled = on > 0f && fade[i] > 0f;
                 if (!light.enabled) continue;
-                bool river = assigned[i] >= 0 && lanterns[assigned[i]];
+                bool river = assigned[i] != null && assigned[i].Lantern;
                 light.intensity = (river ? 5f : 9f) * on * fade[i];
             }
         }
@@ -81,23 +85,24 @@ namespace BigG
             Camera view = Camera.main;
             if (!view) return;
             Vector3 eye = view.transform.position + view.transform.forward * 14f;
-            var nearest = new List<(float, int)>(heads.Count);
-            for (int i = 0; i < heads.Count; i++) nearest.Add(((heads[i] - eye).sqrMagnitude, i));
-            nearest.Sort((a, b) => a.Item1.CompareTo(b.Item1));
-            var wanted = new HashSet<int>();
-            for (int i = 0; i < Mathf.Min(count, nearest.Count); i++) wanted.Add(nearest[i].Item2);
+            close.Clear();
+            foreach (CityCells.Lamp lamp in lamps) if ((lamp.Head - eye).sqrMagnitude < Reach * Reach) close.Add(lamp);
+            if (CityCells.Instance) CityCells.Instance.LampsNear(eye, Reach, close);
+            close.Sort((a, b) => (a.Head - eye).sqrMagnitude.CompareTo((b.Head - eye).sqrMagnitude));
+            wanted.Clear();
+            for (int i = 0; i < Mathf.Min(count, close.Count); i++) wanted.Add(close[i]);
 
             // Lights already on a wanted lamp stay put; the rest move.
             for (int i = 0; i < lights.Length; i++)
-                if (assigned[i] >= 0 && !wanted.Remove(assigned[i])) assigned[i] = -1;
-            foreach (int lamp in wanted)
+                if (assigned[i] != null && !wanted.Remove(assigned[i])) assigned[i] = null;
+            foreach (CityCells.Lamp lamp in wanted)
             {
                 for (int i = 0; i < lights.Length; i++)
                 {
-                    if (assigned[i] >= 0 || fade[i] > 0f) continue;
+                    if (assigned[i] != null || fade[i] > 0f) continue;
                     assigned[i] = lamp;
-                    lights[i].transform.position = heads[lamp] + Vector3.down * 0.15f;
-                    lights[i].color = lanterns[lamp] ? lantern : sodium;
+                    lights[i].transform.position = lamp.Head + Vector3.down * 0.15f;
+                    lights[i].color = lamp.Lantern ? lantern : sodium;
                     break;
                 }
             }

@@ -13,7 +13,7 @@ namespace BigG
         public const float Gap = 18f;
 
         readonly Vector3[] nodes;
-        readonly List<int>[] links;
+        readonly int[][] links;
         readonly int[] piece;
         readonly List<int> reachable = new List<int>();   // everything joined to the biggest piece
 
@@ -23,12 +23,15 @@ namespace BigG
         readonly List<(float priority, int node)> open = new List<(float, int)>();
         int round;
 
-        /// <summary>clear says whether somebody could walk straight from one point to the other.</summary>
+        const float BlockSize = 60f;
+        readonly Dictionary<(int, int), List<int>> blocks = new Dictionary<(int, int), List<int>>();   // the reachable ones, by where they are
+        static (int x, int z) Block(Vector3 p) => (Mathf.FloorToInt(p.x / BlockSize), Mathf.FloorToInt(p.z / BlockSize));
+
+        /// <summary>clear says whether somebody could walk straight from one point to the other. Null when the data has no gaps in it.</summary>
         public Pavements(Vector3[] walkNodes, int[][] walkLinks, Func<Vector3, Vector3, bool> clear)
         {
             nodes = walkNodes;
-            links = new List<int>[nodes.Length];
-            for (int i = 0; i < nodes.Length; i++) links[i] = new List<int>(walkLinks[i]);
+            links = (int[][])walkLinks.Clone();
             piece = new int[nodes.Length];
             cost = new float[nodes.Length];
             from = new int[nodes.Length];
@@ -44,7 +47,14 @@ namespace BigG
                     best = p.Value;
                     biggest = p.Key;
                 }
-            for (int i = 0; i < nodes.Length; i++) if (Root(i) == biggest) reachable.Add(i);
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                if (Root(i) != biggest) continue;
+                reachable.Add(i);
+                (int, int) block = Block(nodes[i]);
+                if (!blocks.TryGetValue(block, out List<int> there)) blocks[block] = there = new List<int>();
+                there.Add(i);
+            }
         }
 
         public Vector3 this[int node] => nodes[node];
@@ -61,6 +71,7 @@ namespace BigG
         {
             for (int i = 0; i < nodes.Length; i++) piece[i] = i;
             for (int i = 0; i < nodes.Length; i++) foreach (int j in links[i]) piece[Root(i)] = Root(j);
+            if (clear == null) return;
 
             // Sorted into squares, so each point is only compared with its neighbours.
             var squares = new Dictionary<(int, int), List<int>>();
@@ -88,27 +99,58 @@ namespace BigG
             foreach ((float _, int a, int b) in gaps)
             {
                 if (Root(a) == Root(b) || !clear(nodes[a], nodes[b])) continue;
-                links[a].Add(b);
-                links[b].Add(a);
+                links[a] = With(links[a], b);
+                links[b] = With(links[b], a);
                 piece[Root(a)] = Root(b);
             }
+        }
+
+        static int[] With(int[] list, int one)
+        {
+            Array.Resize(ref list, list.Length + 1);
+            list[list.Length - 1] = one;
+            return list;
         }
 
         public int Nearest(Vector3 at)
         {
             int best = reachable.Count > 0 ? reachable[0] : 0;
             float d = float.MaxValue;
-            foreach (int i in reachable)
-            {
-                float e = (nodes[i] - at).sqrMagnitude;
-                if (e >= d) continue;
-                d = e;
-                best = i;
-            }
+            (int x, int z) = Block(at);
+            // Outwards a ring at a time, until the next ring is further off than the best so far.
+            for (int ring = 0, last = 150; ring <= last; ring++)
+                for (int i = -ring; i <= ring; i++)
+                    for (int j = -ring; j <= ring; j += Mathf.Abs(i) == ring || ring == 0 ? 1 : ring * 2)
+                    {
+                        if (!blocks.TryGetValue((x + i, z + j), out List<int> there)) continue;
+                        foreach (int node in there)
+                        {
+                            float e = (nodes[node] - at).sqrMagnitude;
+                            if (e >= d) continue;
+                            d = e;
+                            best = node;
+                            last = Mathf.CeilToInt(Mathf.Sqrt(d) / BlockSize);
+                        }
+                    }
             return best;
         }
 
-        /// <summary>The points to walk through, ending at goal. False if there is no way.</summary>
+        /// <summary>Every reachable point within a distance.</summary>
+        public void Around(Vector3 at, float within, List<int> found)
+        {
+            found.Clear();
+            (int x0, int z0) = Block(at - new Vector3(within, 0f, within));
+            (int x1, int z1) = Block(at + new Vector3(within, 0f, within));
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                    if (blocks.TryGetValue((x, z), out List<int> there))
+                        foreach (int node in there)
+                            if ((nodes[node] - at).sqrMagnitude < within * within) found.Add(node);
+        }
+
+        const int MostLooked = 30000;   // points to try before deciding it is too far to walk
+
+        /// <summary>The points to walk through, ending at goal. False if there is no way, or none worth looking for.</summary>
         public bool Route(int start, int goal, List<int> route)
         {
             route.Clear();
@@ -123,7 +165,7 @@ namespace BigG
             cost[start] = 0f;
             from[start] = -1;
             Push(Vector3.Distance(nodes[start], nodes[goal]), start);
-            while (open.Count > 0)
+            for (int looked = 0; open.Count > 0 && looked < MostLooked; looked++)
             {
                 (float priority, int node) = Pop();
                 if (node == goal)

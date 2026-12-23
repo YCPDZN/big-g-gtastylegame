@@ -19,6 +19,8 @@ namespace BigG
         [Tooltip("Only bother within this distance of the area. A size of zero means always.")]
         [SerializeField] Bounds area;
         [SerializeField] float within = 260f;
+        [Tooltip("Points along the banks of a river that winds. Used instead of the area if there are any.")]
+        [SerializeField] Vector2[] banks = System.Array.Empty<Vector2>();
 
         Camera mirror;
         RenderTexture target;
@@ -36,6 +38,19 @@ namespace BigG
             within = distance;
         }
 
+        public void OnlyNear(Vector2[] river, float distance)
+        {
+            banks = river;
+            within = distance;
+        }
+
+        bool Near(Vector3 at)
+        {
+            if (banks.Length == 0) return area.size == Vector3.zero || area.SqrDistance(at) < within * within;
+            foreach (Vector2 p in banks) if ((p.x - at.x) * (p.x - at.x) + (p.y - at.z) * (p.y - at.z) < within * within) return true;
+            return false;
+        }
+
         void OnEnable()
         {
             mirror = GetComponent<Camera>();
@@ -50,7 +65,7 @@ namespace BigG
         void LateUpdate()
         {
             if (!source) return;
-            bool near = area.size == Vector3.zero || area.SqrDistance(source.transform.position) < within * within;
+            bool near = Near(source.transform.position);
             if (mirror.enabled != near) mirror.enabled = near;
             if (!near) return;
             int width = Mathf.Max(64, Mathf.RoundToInt(source.pixelWidth * resolution));

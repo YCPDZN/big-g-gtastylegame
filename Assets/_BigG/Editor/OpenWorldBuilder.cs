@@ -19,7 +19,7 @@ namespace BigG.EditorTools
         const string PropFolder = CityFolder + "Props/";
         const string VehicleFolder = Root + "Vehicles/";
         const string WorldVersionFile = Root + "Settings/World.version";
-        const string WorldVersion = "westminster 1";
+        const string WorldVersion = "london 1";
 
         static readonly string[] Facades = { "FacadeStock", "FacadeRed", "FacadeStucco", "FacadeGlass", "FacadeGlassBlue", "FacadeStone", "FacadeConcrete", "FacadeWarehouse" };
         static readonly string[] PropNames = { "TreeA", "TreeB", "TreeC", "StreetLamp", "RiverLamp", "TrafficSignal", "Bench", "Bin", "Railing" };
@@ -234,7 +234,8 @@ namespace BigG.EditorTools
                         break;
                     case "TrafficSignal":
                         Capsule(root, 0.12f, 3.4f);
-                        root.AddComponent<SignalHead>();
+                        Renderer Lens(string colour) => root.GetComponentsInChildren<Renderer>().First(r => r.name.EndsWith(colour));
+                        root.AddComponent<SignalHead>().Configure(Lens("SignalGreen"), Lens("SignalAmber"), Lens("SignalRed"), 0, 0);
                         break;
                     default:
                         Bounds b = Encapsulate(root);

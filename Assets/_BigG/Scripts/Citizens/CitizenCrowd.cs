@@ -48,6 +48,8 @@ namespace BigG
         readonly Dictionary<string, float> lastTalk = new Dictionary<string, float>();
         readonly HashSet<string> acting = new HashSet<string>();
         readonly List<int> landmarks = new List<int>();
+        readonly List<int> choice = new List<int>();
+        const float Stroll = 1200f;   // as far as anybody goes on foot
         CitizenLibrary library;
         Speech speech;
         CityData data;
@@ -196,7 +198,7 @@ namespace BigG
                 float nearest = BodyWithin * BodyWithin;
                 foreach (Resident r in residents)
                 {
-                    if (r.Agent) continue;
+                    if (r.Agent || !CityCells.Solid(r.At)) continue;
                     Vector3 d = r.At - focus;
                     d.y = 0f;
                     if (d.sqrMagnitude >= nearest || (settled && d.magnitude < NotInSightWithin && InSight(view, r.At))) continue;
@@ -213,7 +215,7 @@ namespace BigG
         }
 
         /// <summary>
-        /// The city is two kilometres wide and most of it is out of sight. When it is quiet around the player, somebody from the far
+        /// The city is miles wide and most of it is out of sight. When it is quiet around the player, somebody from the far
         /// side of town turns up a street or two away, as if they had come by Underground.
         /// </summary>
         void TakeTheTube(Camera view, Vector3 focus)
@@ -288,7 +290,8 @@ namespace BigG
             if (r.Agent) r.Node = Pavements.Nearest(r.Agent.transform.position);
             // Landmarks draw people, and so does wherever the player is: that is where things happen.
             float roll = Random.value;
-            int goal = roll < 0.55f ? Around(focus, 75f) : roll < 0.8f && landmarks.Count > 0 ? landmarks[Random.Range(0, landmarks.Count)] : Around(r.At, 350f);
+            Vector3 at = Pavements[r.Node];
+            int goal = roll < 0.55f && Vector3.Distance(at, focus) < Stroll ? Around(focus, 75f) : roll < 0.8f ? Landmark(at) : Around(at, 350f);
             if (r.Agent && Vector3.Distance(Pavements[goal], focus) > GoneBeyond && Random.value < 0.6f) goal = Around(focus, 90f);
             r.Step = 0;
             r.Pace = Random.value < 0.25f ? 4.8f : 1.5f;
@@ -297,13 +300,16 @@ namespace BigG
 
         int Around(Vector3 at, float within)
         {
-            IReadOnlyList<int> all = Pavements.Reachable;
-            for (int i = 0; i < 60; i++)
-            {
-                int node = all[Random.Range(0, all.Count)];
-                if ((Pavements[node] - at).sqrMagnitude < within * within) return node;
-            }
-            return Pavements.Nearest(at);
+            Pavements.Around(at, within, choice);
+            return choice.Count > 0 ? choice[Random.Range(0, choice.Count)] : Pavements.Nearest(at);
+        }
+
+        /// <summary>One of the sights within a walk, or just somewhere up the road if there are none.</summary>
+        int Landmark(Vector3 at)
+        {
+            choice.Clear();
+            foreach (int node in landmarks) if ((Pavements[node] - at).sqrMagnitude < Stroll * Stroll) choice.Add(node);
+            return choice.Count > 0 ? choice[Random.Range(0, choice.Count)] : Around(at, 350f);
         }
 
         /// <summary>Got where they were going. Seeing the sights counts for something.</summary>

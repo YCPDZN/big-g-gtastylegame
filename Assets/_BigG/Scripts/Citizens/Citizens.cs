@@ -7,29 +7,31 @@ using UnityEngine;
 namespace BigG
 {
     /// <summary>
-    /// Everybody who has been made on the CITIZENS page. They live in the city whichever save is being played, so they are in a file
+    /// Everybody who has been made on the CITIZENS page. There is nobody until the player makes somebody. They live in the city whichever save is being played, so they are in a file
     /// of their own, written when the player makes, changes or deletes somebody and at no other time.
     /// </summary>
     public static class Citizens
     {
         public const int Most = 100;
-        const int Starters = 40;
+        const int Version = 2;
+        const string Starter = "neighbour";
 
-        [Serializable] sealed class Roster { public int version = 1; public List<Citizen> citizens = new List<Citizen>(); }
+        [Serializable] sealed class Roster { public int version = Version; public List<Citizen> citizens = new List<Citizen>(); }
 
         static List<Citizen> all;
+        static bool old;   // the file is from before version 2, when the game put forty people of its own in it
 
         static string FilePath => Path.Combine(Application.persistentDataPath, "citizens.json");
         public static bool Full => All.Count >= Most;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() => all = null;
+        static void Reset() => (all, old) = (null, false);
 
         public static IReadOnlyList<Citizen> All
         {
             get
             {
-                if (all == null) all = Read() ?? Neighbours();
+                if (all == null) all = Read() ?? new List<Citizen>();
                 return all;
             }
         }
@@ -41,8 +43,10 @@ namespace BigG
             {
                 var roster = JsonUtility.FromJson<Roster>(File.ReadAllText(FilePath));
                 var people = new List<Citizen>();
+                old = roster.version < Version;
                 foreach (Citizen c in roster.citizens)
                 {
+                    if (old && c.id != null && c.id.StartsWith(Starter, StringComparison.Ordinal)) continue;   // the game's own, not the player's
                     if (string.IsNullOrEmpty(c.id) || people.Any(p => p.id == c.id)) continue;
                     c.name = Citizen.Clean(c.name, Citizen.NameLength);
                     if (c.name.Length == 0) c.name = "Nobody";
@@ -60,22 +64,6 @@ namespace BigG
                 catch (IOException) { }
                 return null;
             }
-        }
-
-        /// <summary>Until the player has made anybody, the city has a few people in it already. Always the same ones.</summary>
-        static List<Citizen> Neighbours()
-        {
-            var people = new List<Citizen>();
-            CitizenLibrary library = CitizenLibrary.Load();
-            if (!library) return people;
-            var dice = new System.Random(2026);
-            for (int i = 0; i < Starters; i++)
-            {
-                Citizen person = Fresh(library, dice, people);
-                person.id = "neighbour" + i;
-                people.Add(person);
-            }
-            return people;
         }
 
         static Citizen Fresh(CitizenLibrary library, System.Random dice, List<Citizen> people)
@@ -113,6 +101,13 @@ namespace BigG
         static void Write(List<Citizen> people)
         {
             all = people;
+            if (old)
+            {
+                // The people it came with are about to go for good, so keep the old file by, once.
+                old = false;
+                try { File.Copy(FilePath, Path.ChangeExtension(FilePath, ".old.json"), true); }
+                catch (IOException) { }
+            }
             SafeFile.Write(FilePath, JsonUtility.ToJson(new Roster { citizens = people }, true));
         }
     }

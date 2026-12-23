@@ -53,7 +53,7 @@ namespace BigG
 
         void ListCitizens()
         {
-            citizenCount.text = $"{Citizens.All.Count} of {Citizens.Most} live in the city";
+            citizenCount.text = Citizens.All.Count == 0 ? "Nobody lives in the city yet" : $"{Citizens.All.Count} of {Citizens.Most} live in the city";
             addTen.style.display = Citizens.Full ? DisplayStyle.None : DisplayStyle.Flex;
             citizenList.Clear();
             foreach (Citizen citizen in Citizens.All)

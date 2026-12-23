@@ -7,6 +7,7 @@
 *.controller text eol=lf
 *.meta text eol=lf
 *.fbx binary
+*.bytes binary
 *.png binary
 *.jpg binary
 *.ttf binary

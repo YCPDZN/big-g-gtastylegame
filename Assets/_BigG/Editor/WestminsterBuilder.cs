@@ -13,7 +13,8 @@ using Object = UnityEngine.Object;
 namespace BigG.EditorTools
 {
     /// <summary>
-    /// Builds Westminster.unity: the real streets round Parliament, from the model and data that Tools/Blender writes.
+    /// Builds Westminster.unity: the real streets round Parliament, from the model that Tools/Blender writes, and what loads the
+    /// rest of London round them (LondonBuilder.cs).
     /// Unity's axes are the map's: +x is east, +z is north, and the origin is Big Ben.
     /// </summary>
     static partial class MenuSceneBuilder
@@ -55,7 +56,7 @@ namespace BigG.EditorTools
             EditorSceneManager.SaveScene(menu);
             MarkWorldCurrent();
             AssetDatabase.SaveAssets();
-            Debug.Log("BIG G: Westminster is ready. Press Play, then New Game.");
+            Debug.Log("BIG G: London is ready. Press Play, then New Game.");
         }
 
         // ------------------------------------------------------------------ import
@@ -71,7 +72,7 @@ namespace BigG.EditorTools
             Texture(Root + "Textures/Rose_Window.png", TextureImporterType.Default, 512, clamp: true);
             Texture(Root + "Textures/Flag_Union.png", TextureImporterType.Default, 512, clamp: true);
             Texture(Root + "Textures/Signs.png", TextureImporterType.Default, 4096, clamp: true);
-            Texture(Root + "UI/Map_Westminster.png", TextureImporterType.Default, 4096, clamp: true, mips: false);
+            ImportLondon();
 
             foreach (string model in new[] { "Westminster.fbx", "Westminster_Landmarks.fbx", "Westminster_Props.fbx" }.Select(f => WestminsterFolder + f).Append(VehicleFolder + "Bus.fbx"))
             {
@@ -152,6 +153,8 @@ namespace BigG.EditorTools
                 glass.renderQueue = (int)RenderQueue.Transparent;
                 glass.SetOverrideTag("RenderType", "Transparent");
             }
+
+            LondonMaterials(lit);
 
             // The Thames is browner than the menu's harbour. DayNight lightens it by day.
             Material thames = NewMaterial("Thames", "BigG/Harbour Water");
@@ -331,22 +334,18 @@ namespace BigG.EditorTools
 
         static void BuildWestminsterScene(Dictionary<string, Material> materials, RuntimeAnimatorController locomotion)
         {
-            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(WestminsterFolder + "Westminster.json");
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(LondonFolder + "London.json");
             CityData data = CityData.Parse(json.text);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Ambient(materials["DaySky"]);
 
             BuildWestminsterCity(materials);
             BuildMovingLandmarks(materials, data);
-            PlaceWestminsterProps(WestminsterPropPrefabs(materials), data);
+            BuildRiver(materials);
+            Dictionary<string, GameObject> prefabs = WestminsterPropPrefabs(materials);
+            PlaceWestminsterProps(prefabs, data);
 
-            // Invisible walls round the edge of the map, just inside where the streets are barriered off.
-            var bounds = new GameObject("World Edge").transform;
-            float x0 = data.bounds[0], z0 = data.bounds[1], x1 = data.bounds[2], z1 = data.bounds[3];
-            Edge(bounds, "West", new Vector3(x0 + 1f, 60f, (z0 + z1) * 0.5f), new Vector3(2f, 200f, z1 - z0));
-            Edge(bounds, "East", new Vector3(x1 - 1f, 60f, (z0 + z1) * 0.5f), new Vector3(2f, 200f, z1 - z0));
-            Edge(bounds, "South", new Vector3((x0 + x1) * 0.5f, 60f, z0 + 1f), new Vector3(x1 - x0, 200f, 2f));
-            Edge(bounds, "North", new Vector3((x0 + x1) * 0.5f, 60f, z1 - 1f), new Vector3(x1 - x0, 200f, 2f));
+            EdgeWalls(data);
 
             // Player: on the lawn side of Parliament Square, looking at Big Ben.
             var player = new GameObject("Player") { layer = CharacterLayer, tag = "Player" };
@@ -368,7 +367,7 @@ namespace BigG.EditorTools
             var view = new GameObject("Player Camera") { tag = "MainCamera" };
             var camera = view.AddComponent<Camera>();
             camera.nearClipPlane = 0.08f;
-            camera.farClipPlane = 3200f;
+            camera.farClipPlane = 2600f;      // the haze has hidden everything by then
             camera.fieldOfView = 50f;
             var extra = camera.GetUniversalAdditionalCameraData();
             extra.renderPostProcessing = true;
@@ -382,14 +381,12 @@ namespace BigG.EditorTools
             var mirrorObject = new GameObject("Water Reflection Camera");
             var mirror = mirrorObject.AddComponent<Camera>();
             mirror.cullingMask = (1 << BackdropLayer) | (1 << RiversideLayer);
-            mirror.farClipPlane = 1800f;
+            mirror.farClipPlane = 1100f;
             mirror.allowMSAA = false;
             mirror.depth = -10;
             var reflection = mirrorObject.AddComponent<HarbourReflection>();
             reflection.Configure(camera, ThamesHeight);
-            var river = new Bounds();
-            river.SetMinMax(new Vector3(-10f, -5f, z0), new Vector3(420f, 5f, z1));
-            reflection.OnlyNear(river, 240f);
+            reflection.OnlyNear(Enumerable.Range(0, data.river.Length / 2).Select(i => new Vector2(data.river[i * 2], data.river[i * 2 + 1])).ToArray(), 170f);
 
             PostProcessing("StreetLook", shallowFocus: false);
             ParticleSystem rain = Rain(materials["Rain"]);
@@ -398,6 +395,7 @@ namespace BigG.EditorTools
             // Light
             var world = new GameObject("London Systems");
             world.AddComponent<City>().Configure(json, controller);
+            BuildCells(world.transform, materials, prefabs);
             Light sun = Directional(world.transform, "Sun", Color.white, 1.5f);
             Light moon = Directional(world.transform, "Moon", new Color(.52f, .66f, 1f), 0.16f);
             moon.transform.rotation = Quaternion.Euler(58f, 28f, 0f);
@@ -419,7 +417,7 @@ namespace BigG.EditorTools
 
             var dayNight = world.AddComponent<DayNight>();
             dayNight.Configure(sun, moon, materials["DaySky"], materials["Sky"],
-                Facades.Concat(WestminsterFacades).Append("Shopfront").Append("ClockDial").Append("RoseWindow").Select(f => materials[f]).ToArray(),
+                Facades.Concat(WestminsterFacades).Append("Shopfront").Append("ClockDial").Append("RoseWindow").Append("FarCity").Select(f => materials[f]).ToArray(),
                 new[] { "LampGlow", "LanternGlow" }.Select(l => materials[l]).ToArray(), materials["LampHalo"], new Light[0], new Material[0], probes);
             var clock = new SerializedObject(dayNight);
             clock.FindProperty("hour").floatValue = 10.2f;
@@ -458,8 +456,7 @@ namespace BigG.EditorTools
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Root + "UI/Hud.uxml");
             var overlay = hud.AddComponent<GameHud>();
             overlay.Configure(controller, Source(hud, "Rain", "Audio/Ambience_Rain.ogg"), Source(hud, "Effects", null), Clip("UI_Move.wav"), Clip("UI_Select.wav"));
-            overlay.UseMap(AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "UI/Map_Westminster.png"), "WESTMINSTER",
-                           "Map data \u00a9 OpenStreetMap contributors (ODbL). Contains OS data \u00a9 Crown copyright and database right.");
+            overlay.UseMap(AssetDatabase.LoadAssetAtPath<Texture2D>(LondonFolder + "LondonMap.png"), "LONDON", data.credit.Replace("(c)", "\u00a9"));
 
             EditorSceneManager.SaveScene(scene, WestminsterScene);
         }

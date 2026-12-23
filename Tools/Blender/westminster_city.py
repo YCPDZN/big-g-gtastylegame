@@ -11,7 +11,9 @@ Writes, in Assets/_BigG/Environment/Westminster:
 and Assets/_BigG/UI/Map_Westminster.png.
 
 A part's name is <group><tile>_<Material>. The group says what it is to the game:
-  W solid city   R solid and reflected in the river   F far skyline, no collider   A water   C collider only
+  W solid city   R solid and reflected in the river   A water   C collider only
+
+What lies beyond the edges, the river and Waterloo Bridge are made by Tools/London.
 
 Coordinates here are (east, north, up) in metres from Big Ben; v() turns them into Blender's so that Unity
 ends up with +x east and +z north.
@@ -26,7 +28,8 @@ import bpy
 import mapbox_earcut as earcut
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "London")]
+import london_area  # noqa: E402
 import westminster_plan as P  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon, box as rect  # noqa: E402
 from shapely.geometry.polygon import orient  # noqa: E402
@@ -264,10 +267,13 @@ def beam(mat, a, b, r, n=6, s=4.0):
 ROAD_TILE, PAVE_TILE = 7.0, 3.6
 
 
+SPAN = london_area.SPAN      # where Waterloo Bridge crosses the corner: left open for it
+
+
 def lay_ground():
-    ground("Road", P.ROAD_LAND.difference(P.RED), 0.0, ROAD_TILE)
+    ground("Road", P.ROAD_LAND.difference(P.RED).difference(SPAN), 0.0, ROAD_TILE)
     ground("RoadRed", P.RED, 0.0, ROAD_TILE)
-    ground("Paving", P.PAVING, K, PAVE_TILE)
+    ground("Paving", P.PAVING.difference(SPAN), K, PAVE_TILE)
     ground("Grass", P.GRASS, K - 0.03, 6.0)
     ground("Gravel", P.PATHS, K - 0.01, 4.0)
     ground("Gravel", P.PARADE, K - 0.01, 5.0)
@@ -288,27 +294,15 @@ def lay_ground():
     ground("Gravel", P.LAKE.buffer(0.5), -0.10, 4.0)
     with group("A"):
         flat("PondWater", P.LAKE, -0.01, 20.0)
-        flat("Water", P.RIVER.buffer(1.5), P.WATER_Z, 40.0)
-        for g in P.RIVER_FAR:
-            flat("Water", g, P.WATER_Z, 40.0)
     for p, q in ring_edges(P.LAKE):
         wall("Concrete", q, p, -0.10, K - 0.03, 0, 2.0, 2.0)
-    with group("F"):       # the rest of London stands on this
-        far = rect(-3200, -3200, 3600, 3300).difference(P.REGION).difference(unary_union(P.RIVER_FAR + [P.RIVER]))
-        flat("Paving", far, K - 0.02, PAVE_TILE * 4)
-        for g in P.RIVER_FAR:
-            for p, q in ring_edges(g):
-                m = Point((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-                if P.REGION.buffer(-1).contains(m) or P.RIVER.buffer(2).contains(m):
-                    continue
-                wall("Quay", q, p, P.WATER_Z - 1, 1.0, 0, 4.0, 4.0)
 
 
 def lay_embankment():
     """Granite river walls with a parapet you can lean on, and an invisible one you can't jump."""
     bank = LineString(orient(P.RIVER).exterior.coords)
     inside = P.REGION.buffer(0.5)
-    for l in P.lines(bank.intersection(inside).difference(P._deck.buffer(0.2))):
+    for l in P.lines(bank.intersection(inside).difference(P._deck.buffer(0.2)).difference(SPAN)):
         c = list(l.coords)
         back = P.offset(c, -0.55)                     # the river is on the left, so the land side is to the right
         with group("R"):
@@ -1541,38 +1535,6 @@ def nameplates():
     print("nameplates", n)
 
 
-def far_city():
-    """The rest of London, out to a mile or so: real outlines and heights, no detail."""
-    with group("F"):
-        for b in P.FAR:
-            g = P.polygon([b["p"]])
-            for g in P.parts(g):
-                g = orient(g)
-                style = b["s"]
-                z0, z = float(b.get("b", 0)), float(b["h"])
-                rs = b.get("rs", 0)
-                rh = float(b.get("rh", 0)) if rs in (3, 4, 5, 7) else 0.0
-                rh = min(rh, z - z0 - 0.5)
-                h = lambda x, y: z
-                if rh > 0:
-                    h = roof(g, b, z - rh, rh, rs)
-                else:
-                    flat("RoofFlat", g, z, 6.0)
-                seed = int(abs(g.centroid.x))
-                for p, q in ring_edges(g):
-                    facade(style, p, q, z0, z - rh, 0, seed)
-                    if rs == 4 and rh > 0:
-                        hp, hq = h(*p), h(*q)
-                        bay, fh = FACADES[style]
-                        L = math.dist(p, q) / (bay * 8)
-                        face(style, [(*p, z - rh), (*q, z - rh), (*q, hq + 1e-3), (*p, hp + 1e-3)], [(0, 0), (L, 0), (L, (hq - z + rh) / (fh * 8)), (0, (hp - z + rh) / (fh * 8))])
-        # Waterloo Bridge, clean and white, just off the edge of the map
-        f = Frame(492, 946, math.atan2(740 - 946, 610 - 492))
-        f.box("Portland", -40, -12.5, 2.2, 250, 12.5, 4.6, bottom=True)
-        for i in range(1, 5):
-            f.box("Portland", i * 48 - 2, -11, P.WATER_Z - 1.5, i * 48 + 2, 11, 2.2)
-
-
 # ----------------------------------------------------------------------------- moving parts
 
 def landmark_objects(collection):
@@ -1875,8 +1837,6 @@ def main():
     statues()
     blue_bridge()
     nameplates()
-    print("skyline", len(P.FAR))
-    far_city()
 
     parts_ = []
     for (g, ix, iy, mat), bk in sorted(BUCKETS.items()):

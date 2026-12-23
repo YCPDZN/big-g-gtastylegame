@@ -34,7 +34,7 @@ namespace BigG
 
         Pavements pavements;
         /// <summary>The footpaths, joined up across the roads. Worked out the first time somebody asks, once the world is there.</summary>
-        public Pavements Pavements => pavements ??= new Pavements(Data.WalkNodes, Data.WalkLinks,
+        public Pavements Pavements => pavements ??= new Pavements(Data.WalkNodes, Data.WalkLinks, Data.joined ? null :
             (a, b) => !Physics.Linecast(a + Vector3.up, b + Vector3.up, 1, QueryTriggerInteraction.Ignore));
 
         /// <summary>Runs before anything else starts: puts a saved game back if one is being loaded, then lets the Citizens in.</summary>

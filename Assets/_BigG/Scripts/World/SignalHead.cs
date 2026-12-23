@@ -24,6 +24,13 @@ namespace BigG
             axis = phaseAxis;
         }
 
+        /// <summary>Gives a pole that is being used again its new junction.</summary>
+        public void Assign(int junctionId, int phaseAxis)
+        {
+            (junction, axis) = (junctionId, phaseAxis);
+            shown = (SignalState)(-1);
+        }
+
         void Update()
         {
             SignalState state = City.Signal(junction, axis);

@@ -2,20 +2,22 @@
 
 Unity 6000.6.7f1, URP, UI Toolkit, Input System.
 
-An open world set in the real **Westminster**: about 2 x 1.65 km of central London, from Buckingham Palace to
-the South Bank and from Trafalgar Square to Lambeth Bridge. The streets, building outlines, river, parks and
-bus stops come from map data, so the way from Big Ben to the Palace is the real one. It has traffic that stops
+An open world set in the real **London**: Westminster, **Soho, the West End** and Holborn, **the City and the East End**
+(St Paul's, Cannon Street, the Tower of London, Aldgate, Whitechapel), the South Bank, and **Lambeth, Kennington, Stockwell and
+Brixton**. The streets, building outlines, river, parks and bus stops come from OpenStreetMap, so the way from Big Ben to
+Electric Avenue is the real one. It has traffic that stops
 at the lights, red buses, parked cars you can get into, a day and night cycle, and rain
-that comes and goes. **Citizens** live in it: characters you can make yourself, who behave like the other players of an
+that comes and goes. **Citizens** live in it: characters you make yourself, who behave like the other players of an
 online game.
 
 ![Big Ben from Parliament Square](Docs/Screenshots/westminster_parliament_square.jpg)
 ![Dusk from Westminster Bridge](Docs/Screenshots/westminster_dusk.jpg)
 ![Whitehall](Docs/Screenshots/westminster_whitehall.jpg)
 ![Over the river](Docs/Screenshots/westminster_aerial.jpg)
+![Soho, Electric Avenue, St Paul's and Tower Bridge](Docs/Screenshots/london_preview.jpg)
 
 *These are offline Cycles renders of the game's own assets (`Tools/Blender/render_westminster.py`), not captures
-from the Unity player. In game the lighting comes from URP, so it looks different.*
+from the Unity player. The last picture is a plainer preview of the new districts. In game the lighting comes from URP, so it looks different.*
 
 ## Open it
 1. Unity Hub > Add > Add project from disk > pick this folder.
@@ -50,7 +52,8 @@ The files are `save1.json` to `save3.json` in Unity's persistent data folder (on
 **Main menu > Citizens** lists who lives in the city and is where you make more, up to 100. Choose a name, a model (Gareth, Peter
 or Josiah), the colours of what they wear and their temperament, and say something about them if you like: *"Shy, loves trains"* changes how
 they behave and what they say. Only the Citizens change colour. They have their own copies of the models, so the three characters in the
-story stay as they are. Until you make any, 40 ready-made ones live there. The list is kept in `citizens.json`, which is written
+story stay as they are. **Nobody lives there until you make them.** (The 40 ready-made ones of earlier versions are gone. Any you made
+yourself are kept, and the first time you change the list the old file is put by as `citizens.old.json`.) The passers-by have no names. The list is kept in `citizens.json`, which is written
 when you save, add or delete a Citizen on that page.
 
 ![Citizens in colours of their own](Docs/Screenshots/citizens.jpg)
@@ -79,7 +82,21 @@ The origin is Big Ben, +x is east, +z is north and one unit is a metre.
   the London Eye, Westminster and Lambeth bridges, the Hungerford railway bridge, St John's Smith Square, the footbridge in
   St James's Park, and the statues of Parliament Square.
 - **Everything else** is the real outline at its mapped height, with a facade chosen to suit the building.
+- **The new districts** have three things made by hand: Tower Bridge, the Tower of London's battlements, and Eros with the screens at
+  Piccadilly Circus. St Paul's, the Shard, the Gherkin and the rest are built up from the parts that are mapped.
 - The clock hands show the time in the game, and the London Eye turns once every half hour.
+
+### How it stays fast
+Westminster is in the scene. The rest comes in 300 m squares that `Scripts/World/CityCells.cs` loads round the player:
+
+- **Within about 350 m**: full detail. There are 268 squares, and about 8 of them are loaded at once (never more than about a dozen), some 110,000 triangles. Files are read and unpacked on other
+  threads. Lamps, signals, benches and trees are reused rather than made anew.
+- **Out to 2.1 km**, where the haze takes over: the rest as one cheap mesh each, with one material, no shadows and no colliders. About 160 squares and 310,000
+  triangles, before Unity leaves out what is behind you.
+- **Westminster** is swapped for its own cheap version once you are 560 m away from it.
+- Traffic, passers-by, street lights and the radar only look at what is near.
+
+The distances are constants at the top of `CityCells.cs`. If a machine struggles, bring `NearIn` and `FarIn` down.
 
 If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replaces the generated scenes and materials.
 
@@ -98,12 +115,13 @@ If a scene ever gets into a mess, use **BIG G > Rebuild All Scenes**. It replace
 | Saving | `Scripts/Core/SaveGame.cs`, `GameState.cs`, `Scripts/World/PauseMenu.cs` |
 | Passers-by, walking routes, fighting | `Scripts/People` |
 | Time of day, weather, street lights | `Scripts/World/DayNight.cs`, `Weather.cs`, `StreetLightPool.cs` |
-| City data (lanes, pavements, parking, streets, districts, props) | `Environment/Westminster/Westminster.json`, read by `Scripts/World/CityData.cs` |
+| City data (lanes, pavements, parking, streets, districts, props) | `Environment/London/London.json`, read by `Scripts/World/CityData.cs` |
+| The city beyond Westminster: loading it, its files | `Scripts/World/CityCells.cs`, `CellFile.cs`, `Resources/London` |
 | Clock hands, the London Eye | `Scripts/World/GreatClock.cs`, `SlowTurn.cs` |
 | Story scenes: the player, the words, times and camera shots | `Scripts/Intro/StoryScene.cs`, `TrainIntro.cs`, `OfficeScene.cs`, `Intro/TrainIntro.json`, `Intro/OfficeScene.json` |
 | Story scenes: voices and sounds, look, characters, sets | `Intro`, `UI/TrainIntro.*`, `UI/OfficeScene.uxml`, `Characters/Gareth`, `Josiah`, `Peter`, `Environment/Train`, `Office` |
 | Codex: who's who, and the disclaimer | `Scripts/Menu/Codex.cs`, portraits in `UI` |
-| Scene building | `Editor/TrainIntroBuilder.cs`, `OfficeSceneBuilder.cs`, `WestminsterBuilder.cs`, `MenuSceneBuilder.cs`, `CitizenBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
+| Scene building | `Editor/TrainIntroBuilder.cs`, `OfficeSceneBuilder.cs`, `WestminsterBuilder.cs`, `LondonBuilder.cs`, `MenuSceneBuilder.cs`, `CitizenBuilder.cs`, `OpenWorldBuilder.cs`, `StreetSceneBuilder.cs` |
 | Big G (rigged, 64k triangles, 4K maps) | `Characters/BigG` |
 | Westminster, its landmarks and props | `Environment/Westminster` |
 | Cars and buses | `Vehicles` |
@@ -151,7 +169,10 @@ Everything in the city is generated, and can be generated again:
 | `Tools/Textures/westminster_textures.py` | stone, gothic and other facades, the clock dial, the street name plates |
 | `Tools/Blender/westminster_data.json` | the map data everything is built from (see Credits) |
 | `Tools/Blender/westminster_plan.py` | roads, junctions, lanes, pavements, bridges, props, the map (needs `shapely`, `numpy`, `Pillow`) |
-| `Tools/Blender/westminster_city.py -- <root> [--blend out.blend]` | `Westminster.fbx`, its landmarks and props, `Westminster.json`, `UI/Map_Westminster.png` |
+| `Tools/Blender/westminster_city.py -- <root> [--blend out.blend]` | `Westminster.fbx`, its landmarks and props, `Westminster.json`, `UI/Map_Westminster.png` (that map is no longer used in the game) |
+| `Tools/London/london_data.py` | `london_data.json.gz`: the map of the rest of London (needs `pyarrow`, and the internet) |
+| `Tools/London/london_plan.py` | its streets, lanes, lights, pavements and props: `London.json`, the big map and the radar's squares (needs `shapely`, `scipy`, `Pillow`) |
+| `Tools/London/london_build.py` | the squares in `Resources/London`, the river, and the picture that far-off buildings are painted from (also needs `mapbox_earcut`) |
 | `Tools/Blender/bus.py -- <root>` | `Vehicles/Bus.fbx` |
 | `Tools/Blender/render_westminster.py -- <root> <city.blend> <out> <shot...>` | the screenshots above |
 | `Tools/Textures/city_textures.py <root>` | facade, shopfront, ground and tree textures in `Textures/City` |
@@ -175,9 +196,15 @@ Everything in the city is generated, and can be generated again:
 | `Tools/Blender/codex_portraits.py -- <root> <name> <blend>` | the codex portraits |
 | `Tools/Blender/render_shots.py -- <root> <lundown.blend> <out>` | the screenshots above |
 
-Run them with `blender -b -P <script> -- <args>`.
+Run them with `blender -b -P <script> -- <args>`, except those in `Tools/London`, which are plain Python: run `london_plan.py` and then
+`london_build.py`, about a minute each. If you change Westminster, run its two scripts first.
 
 ## Known gaps
+- The city beyond Westminster has been compiled, and its files, routes and lanes checked, outside Unity. It has not been run in it yet, so
+  the frame rate hasn't been measured.
+- The new streets have no name plates on their walls; the names come up under the radar and on the cards. The shops there are made up.
+- Cars don't turn into streets with no way out. Some are parked there, and now and then one drives out.
+- The new districts have no reflection probes, so wet roads there reflect the sky but not the buildings.
 - Where a building's height isn't mapped it is estimated. Facades suit the building's type; only the landmarks above follow the real fronts.
 - Statues stand in the right places under the right names, but the figures are generic.
 - The land is flat, and the Underground and most shop names are left out.
@@ -189,8 +216,10 @@ Run them with `blender -b -P <script> -- <args>`.
 
 ## Credits
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database
-License (ODbL). `westminster_data.json`, `Westminster.json` and `Map_Westminster.png` are derived from it, so anything
+License (ODbL). `westminster_data.json`, `Westminster.json`, `Map_Westminster.png`, `Tools/London/london_data.json.gz`, and everything in
+`Resources/London` and `Environment/London` are derived from it, so anything
 you publish with them must keep this credit. Street lines contain OS data © Crown copyright and database right.
-The full map in the game shows the credit too.
+The full map in the game shows the credit too. The part outside Westminster was read from the
+[Overture Maps Foundation](https://overturemaps.org)'s release 2026-12-16.0, keeping only what comes from OpenStreetMap.
 
 The stand-in voices in the story scenes are computer-generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).

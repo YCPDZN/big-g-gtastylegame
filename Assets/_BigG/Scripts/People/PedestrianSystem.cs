@@ -55,10 +55,7 @@ namespace BigG
             if (float.IsInfinity(surveyed.x) || (surveyed - focus).sqrMagnitude > 400f)
             {
                 surveyed = focus;
-                nearby.Clear();
-                float reach = spawnFar + 20f;
-                foreach (int i in paths.Reachable)
-                    if ((paths[i] - focus).sqrMagnitude < reach * reach) nearby.Add(i);
+                paths.Around(focus, spawnFar + 20f, nearby);
             }
             if (nearby.Count == 0) return;
 
@@ -71,7 +68,7 @@ namespace BigG
                 int node = nearby[Random.Range(0, nearby.Count)];
                 Vector3 at = paths[node];
                 float d = Vector3.Distance(at, focus);
-                if (d < (first ? spawnNear * 0.4f : spawnNear) || d > spawnFar) continue;
+                if (d < (first ? spawnNear * 0.4f : spawnNear) || d > spawnFar || !CityCells.Solid(at)) continue;
                 if (!first && view && d < 60f)
                 {
                     Vector3 v = view.WorldToViewportPoint(at + Vector3.up);

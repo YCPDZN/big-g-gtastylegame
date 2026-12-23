@@ -16,3 +16,6 @@
 
 # Python
 __pycache__/
+
+# What the London tools keep between runs
+/Tools/London/.cache/

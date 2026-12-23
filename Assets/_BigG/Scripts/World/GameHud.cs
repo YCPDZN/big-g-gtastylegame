@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -34,6 +35,12 @@ namespace BigG
         float districtTimer, cardTimer;
         Vector2 mapMin, mapMax;
         float mapScale = 2f;
+
+        // A big city's radar map comes in squares, and only the few round the player are kept.
+        const string MapFolder = "London/Map/";
+        readonly Dictionary<(int, int), VisualElement> mapTiles = new Dictionary<(int, int), VisualElement>();
+        readonly List<(int, int)> stale = new List<(int, int)>();
+        float mapTile;
 
         public void Configure(PlayerController controller, AudioSource ambienceSource, AudioSource effectsSource, AudioClip move, AudioClip select)
         {
@@ -101,6 +108,7 @@ namespace BigG
             mapMin = data.MapMin;
             mapMax = data.MapMax;
             mapScale = data.map.scale;
+            mapTile = data.map.tile;
             radarMap.style.width = (mapMax.x - mapMin.x) * mapScale * RadarZoom;
             radarMap.style.height = (mapMax.y - mapMin.y) * mapScale * RadarZoom;
 
@@ -110,17 +118,26 @@ namespace BigG
             root.Q<Label>("bigmap-credit").text = mapCredit;
             if (mapImage)
             {
-                radarMap.style.backgroundImage = new StyleBackground(mapImage);
+                radarMap.style.backgroundImage = mapTile > 0f ? new StyleBackground(StyleKeyword.None) : new StyleBackground(mapImage);
                 root.Q("bigmap-image").style.backgroundImage = new StyleBackground(mapImage);
             }
 
             // Landmarks on the big map.
             VisualElement labels = root.Q("bigmap-labels");
+            var taken = new List<Rect>();
             foreach (CityData.PlaceData place in data.places)
             {
+                if (place.minor) continue;
                 var label = new Label(place.name) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("bigmap__label");
                 Vector2 at = BigMapPoint(new Vector3(place.p[0], 0f, place.p[1]));
+                if (mapTile > 0f)
+                {
+                    // Names that would land on top of each other: first come, first served.
+                    var space = new Rect(at.x - place.name.Length * 4.2f, at.y - 10f, place.name.Length * 8.4f, 20f);
+                    if (taken.Exists(t => t.Overlaps(space))) continue;
+                    taken.Add(space);
+                }
                 label.style.left = at.x;
                 label.style.top = at.y;
                 labels.Add(label);
@@ -187,6 +204,7 @@ namespace BigG
             radarMap.style.top = RadarSize * 0.5f - py;
             radarMap.style.transformOrigin = new TransformOrigin(new Length(px, LengthUnit.Pixel), new Length(py, LengthUnit.Pixel));
             radarMap.style.rotate = new Rotate(new Angle(-yaw, AngleUnit.Degree));
+            if (mapTile > 0f) LayTiles(at);
 
             float facing = player.Vehicle ? player.Vehicle.transform.eulerAngles.y : player.transform.eulerAngles.y;
             radarPlayer.style.rotate = new Rotate(new Angle(facing - yaw, AngleUnit.Degree));
@@ -203,6 +221,40 @@ namespace BigG
                 bigMapPlayer.style.left = p.x;
                 bigMapPlayer.style.top = p.y;
                 bigMapPlayer.style.rotate = new Rotate(new Angle(facing, AngleUnit.Degree));
+            }
+        }
+
+        /// <summary>Has the squares of map that the radar can see, and lets the others go.</summary>
+        void LayTiles(Vector3 at)
+        {
+            float reach = RadarSize * 0.75f / (mapScale * RadarZoom), pixels = mapTile * mapScale * RadarZoom;
+            int x0 = Mathf.FloorToInt((at.x - reach - mapMin.x) / mapTile), x1 = Mathf.FloorToInt((at.x + reach - mapMin.x) / mapTile);
+            int z0 = Mathf.FloorToInt((at.z - reach - mapMin.y) / mapTile), z1 = Mathf.FloorToInt((at.z + reach - mapMin.y) / mapTile);
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                {
+                    if (mapTiles.ContainsKey((x, z))) continue;
+                    var square = new VisualElement { pickingMode = PickingMode.Ignore };
+                    square.style.position = Position.Absolute;
+                    square.style.left = x * pixels;
+                    square.style.top = (mapMax.y - mapMin.y) * mapScale * RadarZoom - (z + 1) * pixels;
+                    square.style.width = square.style.height = pixels + 0.6f;      // no hairline between two
+                    radarMap.Add(square);
+                    mapTiles[(x, z)] = square;
+                    ResourceRequest request = Resources.LoadAsync<Texture2D>($"{MapFolder}m_{x}_{z}");
+                    request.completed += _ =>
+                    {
+                        if (request.asset is Texture2D picture && square.parent != null) square.style.backgroundImage = new StyleBackground(picture);
+                    };
+                }
+            stale.Clear();
+            foreach ((int x, int z) in mapTiles.Keys) if (x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1) stale.Add((x, z));
+            foreach ((int, int) key in stale)
+            {
+                Texture2D picture = mapTiles[key].style.backgroundImage.value.texture;
+                mapTiles[key].RemoveFromHierarchy();
+                mapTiles.Remove(key);
+                if (picture) Resources.UnloadAsset(picture);
             }
         }
 
